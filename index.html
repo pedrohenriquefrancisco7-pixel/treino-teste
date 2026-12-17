@@ -345,6 +345,19 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-bottom-width:2
   </div>
 </div>
 
+<div class="setup" id="fsAsk" role="dialog" aria-modal="true" aria-labelledby="fsTitle" hidden>
+  <div class="card">
+    <div>
+      <h2 id="fsTitle">Use tela cheia</h2>
+      <p class="lead">Em tela cheia o mouse fica preso com mais estabilidade e você joga sem distrações. A experiência é bem melhor.</p>
+    </div>
+    <div class="ov-actions" style="flex-direction:column">
+      <button class="btn primary" type="button" id="fsYes" style="padding:12px">Ativar tela cheia</button>
+      <button class="btn" type="button" id="fsNo" style="padding:12px">Manter assim mesmo</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
 'use strict';
@@ -518,7 +531,7 @@ const BOT_COLOR = 0xffc928;
 const PLAT_Y = 0.95;
 const ARENA3 = { minX:-7.5, maxX:7.5, minZ:-12.5, maxZ:-7.2 };
 const CAM_POS = [0, 1.7, 2];
-const ORB_COLOR = 0xff4655, ORB_HOT = 0x3fd1c4;
+const ORB_COLOR = 0xffd23f, ORB_HOT = 0x3fd1c4;
 const ORB_DIST = [9, 13];
 const POP_MS = 140;
 
@@ -782,13 +795,9 @@ function w3Spawn(){
    então a velocidade em °/s é a mesma em qualquer distância. */
 function makeOrb(){
   const T = THREE;
-  const mat = new T.MeshStandardMaterial({ color:ORB_COLOR, emissive:ORB_COLOR, emissiveIntensity:.55, roughness:.3, metalness:.05, transparent:true });
+  const mat = new T.MeshStandardMaterial({ color:ORB_COLOR, emissive:ORB_COLOR, emissiveIntensity:.25, roughness:.35, metalness:.05, transparent:true });
   const mesh = new T.Mesh(w3.geo.orb, mat);
-  const hm = new T.SpriteMaterial({ map:w3.haloTex, color:ORB_COLOR, transparent:true, blending:T.AdditiveBlending, depthWrite:false, opacity:.5 });
-  const halo = new T.Sprite(hm);
-  halo.scale.setScalar(4);
-  halo.raycast = () => {};            // o brilho não conta como acerto
-  mesh.add(halo);
+  const halo = { material:{ opacity:0, color:{ setHex(){} } } };   // sem brilho em volta; mantido só para o código de fade
   mesh.userData = { isOrb:true, halo, age:0, life:0, r:.3, az:0, el:0, d:10, vaz:0, vel:0, turn:0, t:0, hot:false, b:null };
   return mesh;
 }
@@ -841,7 +850,7 @@ function orbSpawn(){
   u.az = az; u.el = el; u.d = d; u.r = r; u.age = 0; u.t = 0; u.life = M.life || 0; u.vaz = u.vel = 0; u.turn = 0; u.hot = false;
   u.b = M.area === 'track' ? { a0:-26, a1:26, e0:2, e1:17 } : { a0:-36, a1:36, e0:-3, e1:19 };
   if(M.speed) aimOrb(u, rnd(0, TAU), 1);
-  o.material.opacity = 1; o.material.emissive.setHex(ORB_COLOR); u.halo.material.opacity = .5; u.halo.material.color.setHex(ORB_COLOR);
+  o.material.opacity = 1; o.material.emissive.setHex(ORB_COLOR); o.material.color.setHex(ORB_COLOR); u.halo.material.opacity = .5; u.halo.material.color.setHex(ORB_COLOR);
   o.scale.setScalar(reduceMotion ? r : r*.55);
   orbPlace(o);
   w3.scene.add(o); w3.orbs.push(o);
@@ -970,7 +979,7 @@ function w3Update(dt){
     }else{ onRun = 0; offT += dt; }
     if(o && o.userData.hot !== on){
       o.userData.hot = on;
-      o.material.emissive.setHex(on ? ORB_HOT : ORB_COLOR); o.userData.halo.material.color.setHex(on ? ORB_HOT : ORB_COLOR);
+      o.material.emissive.setHex(on ? ORB_HOT : ORB_COLOR); o.material.color.setHex(on ? ORB_HOT : ORB_COLOR); o.userData.halo.material.color.setHex(on ? ORB_HOT : ORB_COLOR);
     }
     onTarget = on;
   }
@@ -1646,9 +1655,26 @@ function closeSetup(){
   setupEl.hidden = true;
   renderChip(); renderModes();
   if(changed || firstEntry) loadBoard(mode);
-  if(firstEntry){ firstEntry = false; $('#setupGo').textContent = 'Salvar e voltar'; }
-  if(phase === 'idle' || phase === 'done'){ quitRun(); }
-  focusStart();
+  const finish = () => {
+    if(firstEntry){ firstEntry = false; $('#setupGo').textContent = 'Salvar e voltar'; }
+    if(phase === 'idle' || phase === 'done'){ quitRun(); }
+    focusStart();
+  };
+  /* Na primeira entrada, sugere a tela cheia (o clique no botão vale como gesto para o navegador aceitar). */
+  if(firstEntry && !document.fullscreenElement && document.documentElement.requestFullscreen){
+    const ask = $('#fsAsk');
+    ask.hidden = false; $('#fsYes').focus();
+    const pick = yes => {
+      ask.hidden = true;
+      cfg.full = yes; $('#fullChk').checked = yes; saveCfg();
+      if(yes){ try{ const p = document.documentElement.requestFullscreen(); if(p && p.catch) p.catch(() => {}); }catch(e){} }
+      finish();
+    };
+    $('#fsYes').onclick = () => pick(true);
+    $('#fsNo').onclick = () => pick(false);
+    return;
+  }
+  finish();
 }
 $('#openSetup').addEventListener('click', openSetup);
 $('#setupGo').addEventListener('click', closeSetup);
