@@ -1029,13 +1029,26 @@ function resetRun(){
   remaining = cfg.dur * 1000;
 }
 
+/* Prende o mouse na arena, como no jogo. O navegador recusa se faltar um clique/tecla recente ou logo depois de
+   sair da tela cheia, então tenta de novo algumas vezes e também a cada clique dentro da arena. */
+let lockTry = 0;
 function lockPointer(){
-  try{
-    const r = cv.requestPointerLock({ unadjustedMovement:true });
-    if(r && r.catch) r.catch(() => { try{ const r2 = cv.requestPointerLock(); if(r2 && r2.catch) r2.catch(() => {}); }catch(e){} });
-  }catch(e){
-    try{ cv.requestPointerLock(); }catch(e2){}
-  }
+  if(document.pointerLockElement === cv) return;
+  const myTry = ++lockTry;
+  const attempt = n => {
+    if(myTry !== lockTry || document.pointerLockElement === cv) return;
+    if(phase !== 'running' && phase !== 'count' && n > 0) return;
+    const retry = () => { if(n < 6) setTimeout(() => attempt(n + 1), 250); };
+    try{
+      const r = cv.requestPointerLock({ unadjustedMovement:true });
+      if(r && r.catch) r.catch(() => {
+        try{ const r2 = cv.requestPointerLock(); if(r2 && r2.catch) r2.catch(retry); }catch(e){ retry(); }
+      });
+    }catch(e){
+      try{ cv.requestPointerLock(); }catch(e2){ retry(); }
+    }
+  };
+  attempt(0);
 }
 function unlockPointer(){ try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){} }
 
@@ -1340,6 +1353,7 @@ cv.addEventListener('pointermove', e => {
 cv.addEventListener('pointerdown', e => {
   if(e.button !== 0) return;
   held = true;
+  if(e.pointerType !== 'touch' && !locked && (phase === 'running' || phase === 'count')) lockPointer();
   if(e.pointerType === 'touch') touchLast = { x:e.clientX, y:e.clientY };
   shoot();
 });
@@ -1363,6 +1377,8 @@ document.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('visibilitychange', () => { if(document.hidden) pauseRun(); });
+/* Entrar/sair da tela cheia pode soltar o mouse; se o treino está rolando, prende de novo. */
+document.addEventListener('fullscreenchange', () => { if((phase === 'running' || phase === 'count') && !locked) lockPointer(); });
 
 function shoot(){
   if(phase !== 'running' || mode.track || mode.link) return;
