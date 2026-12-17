@@ -1031,14 +1031,14 @@ function resetRun(){
 
 /* Prende o mouse na arena, como no jogo. O navegador recusa se faltar um clique/tecla recente ou logo depois de
    sair da tela cheia, então tenta de novo algumas vezes e também a cada clique dentro da arena. */
-let lockTry = 0;
+let lockTry = 0, lockGuard = false, cdWait = 0;
 function lockPointer(){
   if(document.pointerLockElement === cv) return;
   const myTry = ++lockTry;
   const attempt = n => {
     if(myTry !== lockTry || document.pointerLockElement === cv) return;
     if(phase !== 'running' && phase !== 'count' && n > 0) return;
-    const retry = () => { if(n < 6) setTimeout(() => attempt(n + 1), 250); };
+    const retry = () => { if(n < 16) setTimeout(() => attempt(n + 1), 250); };
     try{
       const r = cv.requestPointerLock({ unadjustedMovement:true });
       if(r && r.catch) r.catch(() => {
@@ -1060,16 +1060,16 @@ function startRun(){
     return;
   }
   resetRun();
-  cdLeft = 3000;
-  if(cfg.full && !document.fullscreenElement){
-    try{
-      const fp = document.querySelector('.stage').requestFullscreen();
-      if(fp && fp.catch) fp.catch(() => {});
-    }catch(e){}
-  }
+  cdLeft = 3000; lockGuard = false; cdWait = 0;
   hideOverlay();
-  lockPointer();
   setPhase('count');
+  let fp = null;
+  if(cfg.full && !document.fullscreenElement){
+    try{ fp = document.querySelector('.stage').requestFullscreen(); }catch(e){}
+  }
+  /* Primeiro a tela cheia, depois o travamento do mouse: pedir os dois juntos faz o navegador soltar o mouse. */
+  if(fp && fp.then) fp.then(() => setTimeout(lockPointer, 120), () => lockPointer());
+  else lockPointer();
 }
 
 function beginPlay(){
@@ -1077,13 +1077,13 @@ function beginPlay(){
   w3Fill();
 }
 
-function pauseRun(){
+function pauseRun(needClick){
   if(phase !== 'running' && phase !== 'count') return;
   resumeTo = phase; held = false;
   setPhase('paused');
   unlockPointer();
   showOverlay(
-    '<p class="ov-kicker">Pausado</p><h2>' + mode.name + '</h2>' +
+    '<p class="ov-kicker">' + (needClick === true ? 'Clique para prender o mouse' : 'Pausado') + '</p><h2>' + mode.name + '</h2>' +
     '<p class="ov-meta">Tempo restante ' + fmtTime(remaining) + '</p>' +
     '<div class="ov-actions"><button class="btn primary" data-act="resume" type="button">Continuar</button>' +
     '<button class="btn" data-act="quit" type="button">Encerrar treino</button></div>'
@@ -1397,6 +1397,12 @@ function shoot(){
 /* ---------- Atualização e desenho ---------- */
 function update(dt){
   if(phase === 'count'){
+    if(!locked && !lockGuard){
+      /* só conta 3-2-1 com o mouse preso; se não prender em ~2 s, pede um clique (o clique trava o mouse) */
+      cdWait += dt;
+      if(cdWait > 2000){ lockGuard = true; pauseRun(true); }
+      return;
+    }
     cdLeft -= dt;
     if(cdLeft <= 0) beginPlay();
   }else if(phase === 'running'){
