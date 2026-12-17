@@ -15,37 +15,69 @@ O mouse fica preso na arena durante o treino. `Esc` pausa e `R` reinicia.
 
 ## Treinos
 
+Todos os treinos são em 3D, no mesmo padrão do Bonecos 3D: primeira pessoa, campo de visão do jogo, pistola na mão
+e esferas flutuando no espaço (câmera livre em 360°, mira sempre no centro).
+
 | Treino | O que treina |
 | --- | --- |
-| Clique Rápido | Uma bolinha por vez em qualquer lugar da arena |
-| Gridshot | Três bolinhas na tela ao mesmo tempo |
-| Micro Ajuste | Bolinhas pequenas perto do centro, para correções curtas |
-| Flick Longo | Bolinha alternando entre as bordas esquerda e direita |
-| Reflexo | Bolinhas que somem em 1,2 s |
-| Alvo Móvel | Bolinhas atravessando a arena; é preciso antecipar o movimento |
-| Rastreio | Segure o clique e mantenha a mira na bolinha enquanto ela muda de direção |
-| Bonecos 3D | Arena 3D com bonecos amarelos atrás de uma mureta, pistola e mão na tela; derrube um e outro aparece |
-| 1 v 1 | Abre o duelo (`1v1.html`) contra bot ou contra outra pessoa; os dois arquivos precisam estar na mesma pasta |
+| Clique Rápido | Uma esfera por vez; acertou, a próxima surge em outro ponto |
+| Gridshot | Três esferas no ar ao mesmo tempo |
+| Micro Ajuste | Esferas pequenas perto do centro da visão, para correções curtas |
+| Flick Longo | A esfera alterna entre a borda esquerda e direita da sua visão: vire rápido e acerte |
+| Reflexo | Duas esferas somem em 1,2 s (um anel mostra o tempo que resta) |
+| Alvo Móvel | Esferas cruzando o espaço; é preciso antecipar o movimento |
+| Rastreio | Segure o clique e mantenha a mira na esfera enquanto ela muda de direção (fica ciano quando você está nela) |
+| Bonecos 3D | Bonecos amarelos atrás de uma mureta; tiro na cabeça conta à parte |
+| 1 v 1 | Abre o duelo (`1v1.html`); os dois arquivos precisam estar na mesma pasta |
 
-## Bonecos 3D
+Se o navegador não deixar prender o mouse, a câmera continua girando com o movimento do mouse. No celular, arraste o dedo para girar e toque para atirar.
 
-Modo em primeira pessoa feito com [Three.js](https://threejs.org) (carregado do CDN só quando o modo é escolhido,
-então precisa de internet). A câmera usa o campo de visão do jogo escolhido (CS2 ou Valorant) e gira com a mesma
-conta de sensibilidade, então o movimento da mão é igual ao do jogo. Três bonecos ficam na plataforma, alguns andando
-para os lados; cada abate faz outro surgir. Tiro na cabeça aparece com marcador vermelho e conta em "Na cabeça".
+## Pontuação (0 a 100.000)
 
-A visão é em primeira pessoa: o mouse gira a câmera do personagem, a mira fica sempre no centro e a pistola
-acompanha a câmera, com um leve balanço ao virar e recuo a cada tiro. Se o navegador não deixar prender o mouse
-(por exemplo, dentro de uma pré-visualização), a câmera continua girando com o movimento do mouse dentro da arena.
-No celular, arraste o dedo para girar e toque para atirar.
+Ao terminar, você recebe de 0 a 100.000 pontos, independente da duração escolhida:
+
+- **Velocidade**: acertos por segundo comparados ao "par" do treino (ex.: Clique Rápido 1,6/s, Gridshot 2,0/s).
+- **Precisão**: acertos ÷ (acertos + erros + esferas que escaparam). Abaixo de 95% a nota cai rápido.
+- **Tamanho do alvo**: alvo pequeno vale +15%, grande −15%.
+- **Rastreio**: pesa o tempo com a mira na esfera (90% = nota máxima) e a rapidez para reencontrá-la.
+
+Ranks: **S** ≥ 90.000 · **A** ≥ 75.000 · **B** ≥ 60.000 · **C** ≥ 45.000 · **D** ≥ 30.000 · **E** ≥ 15.000 · **F** abaixo disso.
+Os pares e multiplicadores ficam em `MODES` e `SIZE_MULT` no `index.html`, se quiser ajustar a dificuldade.
+
+## Ranking
+
+Ao abrir o site ele pergunta seu **nome**. Cada treino tem uma tabela de ranking no lado direito, que muda ao clicar
+no treino. A sua pontuação só é atualizada quando você faz um resultado **maior** que o anterior.
+
+Por padrão o ranking fica salvo **só no seu navegador**. Para um ranking compartilhado entre todo mundo:
+
+1. Crie um projeto grátis no [Firebase](https://console.firebase.google.com) e um **Realtime Database**.
+2. Em *Regras*, cole:
+
+```json
+{
+  "rules": {
+    "ranking": {
+      "$modo": {
+        "$nome": {
+          ".read": true,
+          ".write": "!data.exists() || newData.child('s').val() > data.child('s').val()",
+          ".validate": "newData.hasChildren(['n','s','r','t']) && newData.child('s').isNumber() && newData.child('s').val() >= 0 && newData.child('s').val() <= 100000 && newData.child('n').isString() && newData.child('n').val().length <= 16"
+        }
+      }
+    }
+  }
+}
+```
+
+3. Copie a URL do banco (ex.: `https://meu-projeto-default-rtdb.firebaseio.com`) e cole em `RANKING_URL`, no início do script do `index.html`.
+
+Aviso: como o site roda no navegador, alguém técnico ainda pode enviar uma pontuação falsa; as regras acima só impedem valores fora de 0–100.000 e queda de recorde.
 
 ## Resultados
 
-- Acertos, precisão, tempo médio por alvo, melhor sequência e erros.
-- **Centralização**: quanto mais perto do centro da bolinha você clica, maior.
-- **Rastreio**: pontos (décimos de segundo com a mira na bolinha), porcentagem do tempo na mira e maior trecho contínuo.
-- Recorde por treino, duração e tamanho do alvo.
-- Gráfico das últimas partidas, com a média das últimas 10 para acompanhar a evolução.
+Pontuação e rank, acertos, precisão, velocidade, tempo por alvo, centralização do tiro na esfera, posição no ranking
+e gráfico das últimas partidas.
 
 ## Opções
 

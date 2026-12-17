@@ -7,128 +7,178 @@
 <style>[hidden]{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-/* Layout: barra lateral (sensibilidade + lista de treinos) à esquerda, arena de tiro à direita.
-   Um modal de sensibilidade abre na entrada. Visual escuro único, de propósito: arena de treino. */
+/* Layout: barra lateral (treinos) | arena 3D | ranking do treino escolhido.
+   Visual em vermelho e azul-marinho, com cantos cortados. Tudo desenhado em CSS, sem imagens. */
 :root{
-  --bg:#0a1216;
-  --panel:#101b21;
-  --panel-2:#16252d;
-  --line:#223540;
-  --fg:#e8f0f3;
-  --muted:#8aa1ad;
-  --accent:#5fd4e8;
-  --accent-ink:#04222a;
-  --target:#ff6b7a;
-  --target-core:#fff1f2;
-  --good:#6ee7a8;
-  --arena:#0c161b;
-  --dot:#1c2f38;
+  --bg:#0f1923;
+  --bg-2:#0a121a;
+  --panel:#142130;
+  --panel-2:#1b2c3d;
+  --panel-3:#24384c;
+  --line:#2b3f52;
+  --fg:#ece8e1;
+  --muted:#8e9ba6;
+  --accent:#ff4655;
+  --accent-2:#ff6b77;
+  --accent-ink:#0f1923;
+  --good:#3fd1c4;
+  --target:#ff4655;
+  --target-core:#ece8e1;
+  --arena:#0a121a;
+  --dot:#1b2c3d;
   --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
   --body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --cut:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  --cut-s:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));
   color-scheme:dark;
 }
 html{box-sizing:border-box;height:100%}
 *,*::before,*::after{box-sizing:inherit}
-body{margin:0;height:100%;padding:12px;background:var(--bg);color:var(--fg);font:14px/1.45 var(--body)}
+body{margin:0;height:100%;padding:12px;color:var(--fg);font:14px/1.45 var(--body);
+  background:
+    linear-gradient(115deg,transparent 0 62%,rgba(255,70,85,.05) 62% 62.4%,transparent 62.4% 100%),
+    repeating-linear-gradient(135deg,rgba(236,232,225,.018) 0 2px,transparent 2px 14px),
+    var(--bg)}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.app{height:100%;display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px}
+.app{height:100%;display:grid;grid-template-columns:300px minmax(0,1fr) 310px;gap:12px}
 
-/* Barra lateral */
-.side{min-width:0;min-height:0;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 16px;display:flex;flex-direction:column;gap:20px}
-.brand h1{margin:0;font:800 30px/1 var(--display);letter-spacing:.04em;text-transform:uppercase}
-.brand p{margin:4px 0 0;color:var(--muted);font-size:13px}
-.label{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+/* Painéis */
+.side,.board,.stage{min-width:0;min-height:0;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent)}
+.side{overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:20px}
+.brand h1{margin:0;font:900 32px/.95 var(--display);letter-spacing:.03em;text-transform:uppercase}
+.brand h1 span{color:var(--accent)}
+.brand p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.label{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 
-.sens-chip{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sens-chip{background:var(--panel-2);padding:12px;display:flex;flex-direction:column;gap:8px;border-left:3px solid var(--accent)}
 .sens-chip .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.sens-chip .big{font:500 20px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.sens-chip .who{font:800 20px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sens-chip .big{font:500 17px/1.1 var(--mono);font-variant-numeric:tabular-nums}
 .sens-chip .sub{color:var(--muted);font-size:12px}
 
-.btn{border:1px solid var(--line);background:var(--panel-2);border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:600}
-.btn:hover{border-color:var(--accent)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.primary:hover{filter:brightness(1.08)}
+.btn{border:0;background:var(--panel-3);padding:9px 16px;cursor:pointer;font-weight:600;letter-spacing:.03em;clip-path:var(--cut-s);transition:background .12s}
+.btn:hover{background:#2f4860}
+.btn.primary{background:var(--accent);color:var(--accent-ink);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.btn.primary:hover{background:var(--accent-2)}
 .btn.small{padding:5px 10px;font-size:12px}
 
-.modes{display:flex;flex-direction:column;gap:6px}
-.mode{display:flex;flex-direction:column;gap:3px;text-align:left;background:transparent;border:1px solid transparent;border-radius:8px;padding:10px 12px;cursor:pointer}
+.modes{display:flex;flex-direction:column;gap:4px}
+.mode{display:flex;flex-direction:column;gap:3px;text-align:left;background:transparent;border:0;border-left:3px solid transparent;padding:9px 12px;cursor:pointer}
 .mode:hover{background:var(--panel-2)}
-.mode[aria-pressed="true"]{background:var(--panel-2);border-color:var(--accent)}
-.mode-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.mode-name{font-weight:600;font-size:15px}
+.mode[aria-pressed="true"]{background:var(--panel-2);border-left-color:var(--accent)}
+.mode-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mode-name{font:800 17px/1.1 var(--display);letter-spacing:.06em;text-transform:uppercase}
 .mode[aria-pressed="true"] .mode-name{color:var(--accent)}
-.mode-best{font:500 12px var(--mono);color:var(--muted);white-space:nowrap}
+.mode-best{display:flex;align-items:center;gap:6px;font:500 12px var(--mono);color:var(--muted);white-space:nowrap}
 .mode-desc{color:var(--muted);font-size:12.5px}
+.mode-tag{display:inline-block;margin-left:6px;padding:0 6px;background:var(--accent);color:var(--accent-ink);font:700 10px/16px var(--body);letter-spacing:.08em;vertical-align:2px}
 
 .opts{display:flex;flex-direction:column;gap:10px}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.opt select{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+.opt select{background:var(--panel-2);border:1px solid var(--line);padding:6px 8px}
 .opt input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 
 /* Arena */
-.stage{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.stage{display:flex;flex-direction:column;overflow:hidden}
 .hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line)}
-.hud-mode{font:700 18px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hud-mode{font:800 20px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hud-time{font:500 28px/1 var(--mono);font-variant-numeric:tabular-nums;color:var(--accent)}
 .hud-stats{display:flex;justify-content:flex-end;gap:18px;font:500 14px var(--mono);font-variant-numeric:tabular-nums}
 .hud-stats span small{display:block;font:600 10px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .field{position:relative;flex:1;min-height:0;background:var(--arena)}
 #cv,#cv3{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #cv3{pointer-events:none}
-.mode-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:4px;background:var(--accent);color:var(--accent-ink);font:600 10px/16px var(--body);letter-spacing:.06em;vertical-align:2px}
 #cv.hide-cursor{cursor:none}
 
-.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:rgba(10,18,22,.82)}
-.overlay h2{margin:0;font:800 clamp(34px,6vw,56px)/1 var(--display);letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}
-.ov-kicker{margin:0;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.ov-desc{margin:0;max-width:44ch;color:var(--fg)}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;overflow-y:auto;
+  background:linear-gradient(115deg,rgba(15,25,35,.9) 0 70%,rgba(255,70,85,.10) 70.1% 100%),rgba(10,18,26,.55)}
+.overlay h2{margin:0;font:900 clamp(34px,6vw,58px)/1 var(--display);letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}
+.ov-kicker{margin:0;font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.ov-desc{margin:0;max-width:46ch;color:var(--fg)}
 .ov-meta{margin:0;font:500 13px var(--mono);color:var(--muted)}
 .ov-note{margin:4px 0 0;max-width:46ch;font-size:12.5px;color:var(--muted)}
 .ov-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.record{margin:0;color:var(--good);font-weight:600}
-.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 22px;margin:6px 0}
+.record{margin:0;color:var(--good);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.rkpos{margin:0;font:500 13px var(--mono);color:var(--muted)}
+.rkpos b{color:var(--fg)}
+.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 24px;margin:6px 0}
 .results div{display:flex;flex-direction:column;align-items:center;gap:2px}
-.results b{font:500 24px/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.results b{font:500 22px/1.1 var(--mono);font-variant-numeric:tabular-nums}
 .results small{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.results .main b{color:var(--accent);font-size:34px}
+.scorebox{display:flex;align-items:center;gap:18px;margin:2px 0}
+.scorebox .pts{display:flex;flex-direction:column;align-items:flex-start}
+.scorebox .pts b{font:900 clamp(44px,7vw,68px)/1 var(--display);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.scorebox .pts small{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .trend{display:flex;flex-direction:column;align-items:center;gap:4px;margin:2px 0 4px}
 .trend svg{display:block;width:min(280px,70vw);height:48px;overflow:visible}
 .trend p{margin:0;font:500 12px var(--mono);color:var(--muted)}
 .trend .up{color:var(--good)}
 .keys{margin:0;font-size:12px;color:var(--muted)}
-kbd{font:500 11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:1px 5px;background:var(--panel-2);color:var(--fg)}
+kbd{font:500 11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;padding:1px 5px;background:var(--panel-2);color:var(--fg)}
 
-/* Modal de sensibilidade */
-.setup{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(4,10,12,.88);overflow-y:auto}
-.card{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:18px}
-.card h2{margin:0;font:800 34px/1 var(--display);letter-spacing:.04em;text-transform:uppercase}
+/* Letras do rank */
+.rk{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 4px;font:900 18px/1 var(--display);clip-path:var(--cut-s);color:var(--accent-ink)}
+.rk.big{min-width:84px;height:84px;font-size:64px}
+.r-S{background:#ffd24d}.r-A{background:#ff4655}.r-B{background:#ff8a4c}.r-C{background:#3fd1c4}
+.r-D{background:#8ea0b2}.r-E{background:#5d6f80;color:var(--fg)}.r-F{background:#3a4a5a;color:var(--fg)}
+
+/* Ranking */
+.board{display:flex;flex-direction:column;overflow:hidden}
+.bhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px;padding:16px 16px 12px;border-bottom:1px solid var(--line)}
+.bhead .label{width:100%;margin:0 0 -2px;color:var(--accent)}
+.bhead h2{margin:0;font:900 26px/1 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.bbody{flex:1;min-height:0;overflow-y:auto;padding:6px 8px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:30px minmax(0,1fr) auto 56px;align-items:center;gap:8px;padding:7px 8px;border-bottom:1px solid rgba(43,63,82,.55);font-size:13.5px}
+.rows li .pos{font:800 16px var(--display);color:var(--muted);text-align:center}
+.rows li:nth-child(1) .pos{color:#ffd24d}.rows li:nth-child(2) .pos{color:#cfd8df}.rows li:nth-child(3) .pos{color:#ff8a4c}
+.rows li .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rows li .sc{font:500 13px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.rows li .rk{min-width:24px;height:24px;font-size:16px;justify-self:end}
+.rows li.me{background:rgba(255,70,85,.14);box-shadow:inset 3px 0 0 var(--accent)}
+.rows li.gap{display:block;text-align:center;color:var(--muted);padding:2px;border:0;line-height:1}
+.bempty{margin:18px 10px;color:var(--muted);font-size:13px}
+.bnote{margin:0;padding:10px 16px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.scale{display:flex;flex-wrap:wrap;gap:4px;padding:10px 16px 0}
+.scale span{display:inline-flex;align-items:center;gap:4px;font:500 11px var(--mono);color:var(--muted)}
+.scale .rk{min-width:18px;height:18px;font-size:13px}
+
+/* Janelas (nome e sensibilidade) */
+.setup{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(6,11,16,.9);overflow-y:auto}
+.card{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);padding:24px;display:flex;flex-direction:column;gap:18px}
+.card h2{margin:0;font:900 36px/1 var(--display);letter-spacing:.04em;text-transform:uppercase}
 .card .lead{margin:6px 0 0;color:var(--muted)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.seg button{padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);cursor:pointer;font-weight:600}
-.seg button[aria-checked="true"]{border-color:var(--accent);color:var(--accent)}
+.seg button{padding:10px;border:0;background:var(--panel-2);cursor:pointer;font-weight:600;clip-path:var(--cut-s)}
+.seg button[aria-checked="true"]{background:var(--accent);color:var(--accent-ink)}
 .field-row{display:flex;flex-direction:column;gap:8px}
 .slider-row{display:flex;align-items:center;gap:12px}
 .slider-row input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
-.num{width:96px;background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font:500 15px var(--mono);font-variant-numeric:tabular-nums}
+.num,.txt{background:var(--panel-2);border:1px solid var(--line);padding:8px 10px;font:500 15px var(--mono);font-variant-numeric:tabular-nums}
+.num{width:96px}
+.txt{width:100%;font:600 17px var(--body)}
+.txt:focus{border-color:var(--accent);outline:none}
+.err{margin:0;color:var(--accent-2);font-size:12.5px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:var(--panel-2);border-radius:999px;padding:4px 12px;font:500 12px var(--mono);cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--panel-2);padding:4px 12px;font:500 12px var(--mono);cursor:pointer}
 .chip[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .readout{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.readout div{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.readout div{background:var(--panel-2);padding:10px 12px;border-left:3px solid var(--accent)}
 .readout b{display:block;font:500 22px/1.2 var(--mono);font-variant-numeric:tabular-nums}
 .readout small{color:var(--muted);font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
 .hint{margin:0;font-size:12.5px;color:var(--muted)}
 
-@media (max-width:860px){
+@media (max-width:1100px){
   html,body{height:auto}
   .app{display:flex;flex-direction:column;height:auto}
   .side{overflow:visible}
   .stage{height:72vh;min-height:440px}
+  .board{min-height:320px}
   .hud{grid-template-columns:1fr auto}
   .hud-stats{grid-column:1 / -1;justify-content:flex-start}
   .results{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -140,15 +190,16 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-bottom-width:2
 <div class="app">
   <aside class="side">
     <div class="brand">
-      <h1>Treino de Mira</h1>
-      <p>Clique nas bolinhas e melhore sua precisão.</p>
+      <h1>Treino de <span>Mira</span></h1>
+      <p>Esferas em 3D. Acerte rápido e com precisão.</p>
     </div>
 
     <section>
-      <p class="label">Sensibilidade</p>
+      <p class="label">Jogador</p>
       <div class="sens-chip">
-        <div class="row"><span class="big" id="chipMain">1,20 · 800 DPI</span></div>
-        <div class="row"><span class="sub" id="chipSub">CS2 · 31,8 cm/360°</span>
+        <div class="row"><span class="who" id="chipName">—</span></div>
+        <div class="row"><span class="big" id="chipMain">0,250 · 1600 DPI</span></div>
+        <div class="row"><span class="sub" id="chipSub">Valorant · 32,7 cm/360°</span>
           <button class="btn small" type="button" id="openSetup">Alterar</button></div>
       </div>
     </section>
@@ -170,9 +221,9 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-bottom-width:2
         </label>
         <label class="opt" for="sizeSel"><span>Tamanho do alvo</span>
           <select id="sizeSel">
-            <option value="0.75">Pequeno</option>
+            <option value="0.75">Pequeno (+15%)</option>
             <option value="1" selected>Normal</option>
-            <option value="1.3">Grande</option>
+            <option value="1.3">Grande (−15%)</option>
           </select>
         </label>
         <label class="opt" for="chColorSel"><span>Cor da mira</span>
@@ -216,18 +267,35 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-bottom-width:2
       </div>
     </div>
     <div class="field" id="field">
-      <canvas id="cv3" hidden></canvas>
+      <canvas id="cv3"></canvas>
       <canvas id="cv"></canvas>
       <div class="overlay" id="overlay"></div>
     </div>
   </main>
+
+  <aside class="board" id="board" aria-label="Ranking do treino">
+    <div class="bhead">
+      <p class="label">Ranking</p>
+      <h2 id="bTitle">Clique Rápido</h2>
+      <button class="btn small" type="button" id="bRefresh">Atualizar</button>
+    </div>
+    <div class="scale" id="bScale"></div>
+    <div class="bbody" id="bBody"></div>
+    <p class="bnote" id="bNote"></p>
+  </aside>
 </div>
 
-<div class="setup" id="setup" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+<div class="setup" id="setup" role="dialog" aria-modal="true" aria-labelledby="setupTitle" hidden>
   <div class="card">
     <div>
-      <h2 id="setupTitle">Escolha sua sensibilidade</h2>
-      <p class="lead">Use os mesmos números do seu jogo para treinar com a mão que já conhece.</p>
+      <h2 id="setupTitle">Entrar no treino</h2>
+      <p class="lead">Escolha seu nome (ele aparece no ranking) e use a sensibilidade do seu jogo.</p>
+    </div>
+
+    <div class="field-row">
+      <label class="label" style="margin:0" for="nameIn">Seu nome</label>
+      <input class="txt" type="text" id="nameIn" maxlength="16" autocomplete="nickname" spellcheck="false" placeholder="Ex.: Pedro">
+      <p class="err" id="nameErr" hidden>Digite um nome para entrar.</p>
     </div>
 
     <div class="field-row">
@@ -271,7 +339,7 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-bottom-width:2
     </div>
 
     <p class="hint" id="touchNote" hidden>Este treino foi feito para mouse. No toque ele funciona, mas sem sensibilidade.</p>
-    <p class="hint">Ao iniciar um treino, o mouse fica preso na arena, que equivale ao campo de visão do jogo escolhido. Esc libera o mouse e pausa. No Windows, deixe "Aprimorar precisão do ponteiro" desligado.</p>
+    <p class="hint">Ao iniciar um treino, o mouse fica preso na arena, com o campo de visão do jogo escolhido. Esc libera o mouse e pausa. No Windows, deixe "Aprimorar precisão do ponteiro" desligado.</p>
 
     <button class="btn primary" type="button" id="setupGo" style="padding:12px">Entrar</button>
   </div>
@@ -283,6 +351,15 @@ kbd{font:500 11px var(--mono);border:1px solid var(--line);border-bottom-width:2
 
 const $ = s => document.querySelector(s);
 const clamp = (v,a,b) => Math.min(b, Math.max(a,v));
+const RAD = Math.PI/180, TAU = Math.PI*2;
+const rnd = (a,b) => a + Math.random()*(b-a);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+/* ---------- Ranking online (opcional) ----------
+   Vazio = o ranking fica só neste navegador. Para um ranking compartilhado entre todo mundo,
+   crie um Realtime Database grátis no Firebase e cole a URL aqui (passo a passo no README).
+   Exemplo: 'https://meu-projeto-default-rtdb.firebaseio.com' */
+const RANKING_URL = '';
 
 /* ---------- Configuração ---------- */
 const YAW = { cs2:0.022, valorant:0.07 };
@@ -290,7 +367,7 @@ const GAMES = {
   cs2:     { name:'Counter-Strike 2', short:'CS2',     min:0.1,  max:5,   step:0.01,  dec:2 },
   valorant:{ name:'Valorant',         short:'Valorant',min:0.02, max:1.6, step:0.001, dec:3 }
 };
-const CFG_KEY = 'treino-mira-cfg';
+const CFG_KEY = 'treino-mira-cfg', NAME_KEY = 'treino-mira-name';
 let cfg = { game:'valorant', sens:0.25, dpi:1600, sound:true, dur:120, fine:1, full:true, dprFix:false, size:1, chColor:'ciano', chSize:1 };
 try{
   const saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
@@ -306,92 +383,79 @@ const CH_COLORS = { ciano:'#5fd4e8', verde:'#6ee7a8', amarelo:'#ffd84d', magenta
 if(!CH_COLORS[cfg.chColor]) cfg.chColor = 'ciano';
 const saveCfg = () => { try{ localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }catch(e){} };
 
+let playerName = '';
+try{ playerName = cleanName(localStorage.getItem(NAME_KEY) || ''); }catch(e){}
+function cleanName(s){ return String(s).replace(/[.$#\[\]\/\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16); }
+const nameKey = n => cleanName(n).toLowerCase();
+
 const cm360 = () => 360 / (YAW[cfg.game] * cfg.sens) / cfg.dpi * 2.54;
 const fmt = (n,d) => n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtInt = n => Math.round(n).toLocaleString('pt-BR');
 const fmtTime = ms => { const s=Math.max(0,Math.ceil(ms/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
 
-/* ---------- Treinos ---------- */
+/* ---------- Treinos ----------
+   Todos em 3D, no mesmo padrão do Bonecos 3D: câmera em primeira pessoa, campo de visão do jogo, pistola na mão.
+   orb.par = alvos por segundo de um jogador muito bom (vale 100% da parte de velocidade da pontuação). */
 const MODES = [
-  { id:'single', name:'Clique Rápido', desc:'Uma bolinha por vez. Clique nela e a próxima aparece em outro lugar.', count:1, r:34, spawn:'any' },
-  { id:'grid',   name:'Gridshot',      desc:'Três bolinhas na tela. Acertou uma, outra surge no lugar.',            count:3, r:30, spawn:'any' },
-  { id:'micro',  name:'Micro Ajuste',  desc:'Bolinhas pequenas perto do centro, para treinar correções curtas.',    count:1, r:14, spawn:'center' },
-  { id:'flick',  name:'Flick Longo',   desc:'A bolinha alterna entre as bordas esquerda e direita da arena.',       count:1, r:30, spawn:'sides' },
-  { id:'reflex', name:'Reflexo',       desc:'Duas bolinhas somem em 1,2 s. Acerte antes que elas escapem.',        count:2, r:28, spawn:'any', life:1200 },
-  { id:'moving', name:'Alvo Móvel',    desc:'Duas bolinhas atravessam a arena. Antecipe o movimento e clique.',     count:2, r:28, spawn:'any', speed:170 },
-  { id:'track',  name:'Rastreio',      desc:'Segure o clique e mantenha a mira na bolinha enquanto ela muda de direção.', count:1, r:30, spawn:'center', speed:230, track:true },
-  { id:'bots3d', name:'Bonecos 3D',    desc:'Arena 3D com bonecos amarelos atrás da mureta. Derrube um e outro aparece. Tiro na cabeça conta à parte.', count:3, three:true },
+  { id:'single', name:'Clique Rápido', desc:'Uma esfera por vez no espaço 3D. Acertou, a próxima surge em outro ponto.',
+    orb:{ n:1, r:.36, area:'wide', par:1.6 } },
+  { id:'grid',   name:'Gridshot',      desc:'Três esferas no ar. Acertou uma, outra surge no lugar.',
+    orb:{ n:3, r:.32, area:'wide', par:2.0 } },
+  { id:'micro',  name:'Micro Ajuste',  desc:'Esferas pequenas perto do centro da visão, para treinar correções curtas.',
+    orb:{ n:1, r:.15, area:'center', par:1.7 } },
+  { id:'flick',  name:'Flick Longo',   desc:'A esfera alterna entre a borda esquerda e a direita da sua visão. Vire rápido e acerte.',
+    orb:{ n:1, r:.34, area:'sides', par:1.15 } },
+  { id:'reflex', name:'Reflexo',       desc:'Duas esferas somem em 1,2 s. Acerte antes que elas escapem.',
+    orb:{ n:2, r:.32, area:'wide', par:1.4, life:1200 } },
+  { id:'moving', name:'Alvo Móvel',    desc:'Duas esferas cruzam o espaço. Antecipe o movimento e atire.',
+    orb:{ n:2, r:.34, area:'wide', par:1.0, speed:17 } },
+  { id:'track',  name:'Rastreio',      desc:'Segure o clique e mantenha a mira na esfera enquanto ela muda de direção.',
+    orb:{ n:1, r:.44, area:'track', speed:20 }, track:true },
+  { id:'bots3d', name:'Bonecos 3D',    desc:'Arena 3D com bonecos amarelos atrás da mureta. Derrube um e outro aparece. Tiro na cabeça conta à parte.',
+    bots:true, count:3, par:1.0 },
   /* O 1 v 1 é outra página (1v1.html, na mesma pasta); a sensibilidade é compartilhada pelo navegador. */
-  { id:'duel',   name:'1 v 1',         desc:'Duelo em primeira pessoa contra um bot ou contra outra pessoa por link. 3 vidas por rodada, primeiro a 10 pontos vence.', count:0, link:'1v1.html' }
+  { id:'duel',   name:'1 v 1',         desc:'Duelo em primeira pessoa contra um bot ou contra outra pessoa por link. 3 vidas por rodada, primeiro a 10 pontos vence.',
+    link:'1v1.html' }
 ];
 let mode = MODES[0];
 
-/* O tamanho do alvo muda a dificuldade, então cada tamanho tem seu próprio recorde (Normal mantém a chave antiga). */
-const sizeSuffix = () => cfg.size === 1 ? '' : '-s' + cfg.size;
-const bestKey = (m,d) => 'treino-mira-best-' + m.id + '-' + d + sizeSuffix();
-const histKey = (m,d) => 'treino-mira-hist-' + m.id + '-' + d + sizeSuffix();
-const getHist = (m,d) => { try{ const h = JSON.parse(localStorage.getItem(histKey(m,d)) || '[]'); return Array.isArray(h) ? h : []; }catch(e){ return []; } };
-const pushHist = (m,d,entry) => { try{ const h = getHist(m,d); h.push(entry); localStorage.setItem(histKey(m,d), JSON.stringify(h.slice(-30))); }catch(e){} };
-const getBest = (m,d) => { try{ return Number(localStorage.getItem(bestKey(m,d)))||0; }catch(e){ return 0; } };
-const setBest = (m,d,v) => { try{ localStorage.setItem(bestKey(m,d), String(v)); }catch(e){} };
+/* ---------- Pontuação (0 a 100.000) e ranks ---------- */
+const RANKS = [['S',90000],['A',75000],['B',60000],['C',45000],['D',30000],['E',15000],['F',0]];
+const rankOf = s => { for(const r of RANKS) if(s >= r[1]) return r[0]; return 'F'; };
+const SIZE_MULT = { '0.75':1.15, '1':1, '1.3':0.85 };
+
+/* ---------- Histórico e recordes locais ---------- */
+const histKey = m => 'treino-mira-v2-hist-' + m.id;
+const getHist = m => { try{ const h = JSON.parse(localStorage.getItem(histKey(m)) || '[]'); return Array.isArray(h) ? h : []; }catch(e){ return []; } };
+const pushHist = (m,entry) => { try{ const h = getHist(m); h.push(entry); localStorage.setItem(histKey(m), JSON.stringify(h.slice(-30))); }catch(e){} };
+const rankKey = id => 'treino-mira-v2-rank-' + id;
+const readLocal = id => { try{ return JSON.parse(localStorage.getItem(rankKey(id)) || '{}') || {}; }catch(e){ return {}; } };
+const writeLocal = (id,o) => { try{ localStorage.setItem(rankKey(id), JSON.stringify(o)); }catch(e){} };
+const myBest = id => { const e = readLocal(id)[nameKey(playerName)]; return e ? Number(e.s)||0 : 0; };
 
 /* ---------- Elementos ---------- */
-const cv = $('#cv'), ctx = cv.getContext('2d'), field = $('#field'), overlay = $('#overlay');
+const cv = $('#cv'), ctx = cv.getContext('2d'), cv3 = $('#cv3'), field = $('#field'), overlay = $('#overlay');
 const modesEl = $('#modes');
 const hudMode = $('#hudMode'), hudTime = $('#hudTime'), hudHits = $('#hudHits'), hudAcc = $('#hudAcc'), hudHitsLbl = $('#hudHitsLbl');
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = getComputedStyle(document.documentElement);
 const C = n => css.getPropertyValue(n).trim();
-/* Cores do tema lidas UMA vez. Antes o desenho chamava getPropertyValue (consulta de estilo)
-   várias vezes por bolinha, a cada quadro. O tema é fixo, então o valor nunca muda. */
-const COL = {
-  target:C('--target'), core:C('--target-core'), good:C('--good'), line:C('--line'), accent:C('--accent'),
-  arena:C('--arena'), dot:C('--dot'), muted:C('--muted'), fg:C('--fg')
-};
+const COL = { good:C('--good'), line:C('--line'), accent:C('--accent'), muted:C('--muted'), fg:C('--fg') };
 const COUNT_FONT = '500 96px ' + C('--mono');
-const TAU = Math.PI*2;
 
 /* ---------- Estado do jogo ---------- */
-let W = 800, H = 500, scale = 1;
+let W = 800, H = 500, DPR = 1;
 let phase = 'idle';          // idle | count | running | paused | done
 let resumeTo = 'running';
-let locked = false;
-let balls = [];
-/* Pools: objetos criados uma vez e reaproveitados (nada de push/splice de objetos novos a cada acerto). */
-const ballPool = [];
-const PMAX = 160, RMAX = 32;
-const particles = Array.from({ length:PMAX }, () => ({ x:0, y:0, vx:0, vy:0, life:0 }));
-const ripples = Array.from({ length:RMAX }, () => ({ x:0, y:0, life:0 }));
-let pCount = 0, rCount = 0;
-function addParticle(x, y, vx, vy){ if(pCount < PMAX){ const p = particles[pCount++]; p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.life = 1; } }
-function addRipple(x, y){ if(rCount < RMAX){ const r = ripples[rCount++]; r.x = x; r.y = y; r.life = 1; } }
-function releaseBalls(){ for(let i=0;i<balls.length;i++) ballPool.push(balls[i]); balls.length = 0; }
-function removeBall(i){ ballPool.push(balls[i]); balls.splice(i, 1); }
-let needDraw = true;    // força um desenho quando algo muda fora do jogo (tamanho, fase, modo)
-let pos = { x:400, y:250 };
-/* A mira gira em graus, como no jogo, e a posição na tela vem da projeção em perspectiva. */
+let locked = false, needDraw = true;
 const FOV = { cs2:106.26, valorant:103 };   // campo de visão horizontal em 16:9
-let ang = { x:0, y:0 };
-const RAD = Math.PI/180;
-function focal(){ return (W/2) / Math.tan(FOV[cfg.game]*RAD/2); }
-function angToPos(){
-  const f = focal();
-  pos.x = clamp(W/2 + f*Math.tan(ang.x*RAD), 0, W);
-  pos.y = clamp(H/2 + f*Math.tan(ang.y*RAD), 0, H);
-  posToAng();
-}
-function posToAng(){
-  const f = focal();
-  ang.x = Math.atan((pos.x - W/2)/f)/RAD;
-  ang.y = Math.atan((pos.y - H/2)/f)/RAD;
-}
-let remaining = 0, cdLeft = 0;
-let hits = 0, misses = 0, escaped = 0, sumRt = 0, streak = 0, bestStreak = 0, sumOff = 0;
-/* Rastreio: tempo total, tempo com a mira na bolinha e maior trecho contínuo. */
-let heads = 0, hitMark = { life:0, head:false };
-let held = false, trackT = 0, onT = 0, onRun = 0, bestOnRun = 0, onTarget = false;
-let flickSide = 0, lastHit = null;
-const lastHitPos = { x:0, y:0 };
-let lastFrame = 0;
+let remaining = 0, cdLeft = 0, lastFrame = 0;
+let hits = 0, misses = 0, escaped = 0, sumRt = 0, streak = 0, bestStreak = 0, sumOff = 0, heads = 0;
+/* Rastreio: tempo total, tempo com a mira na esfera, maior trecho contínuo e tempo para reencontrar. */
+let held = false, trackT = 0, onT = 0, onRun = 0, bestOnRun = 0, onTarget = false, offT = 0, gapSum = 0, gapN = 0;
+const hitMark = { life:0, head:false };
+let lastKill = null;
+const lastKillPos = { x:0, y:0, z:0 };
 
 /* ---------- Som ---------- */
 let actx = null;
@@ -408,450 +472,55 @@ function tone(f,d,type,v){
     o.start(t); o.stop(t + d);
   }catch(e){}
 }
+/* Disparo: um estalo curto de ruído filtrado. */
+function shotSound(){
+  if(!cfg.sound) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if(actx.state === 'suspended') actx.resume();
+    const n = Math.floor(actx.sampleRate*.09), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+    for(let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1) * Math.pow(1 - i/n, 3);
+    const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+    src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 1600; g.gain.value = .14;
+    src.connect(f); f.connect(g); g.connect(actx.destination);
+    src.start();
+  }catch(e){}
+}
 
 /* ---------- Tamanho da arena ---------- */
 function resize(){
   const r = field.getBoundingClientRect();
   const nw = Math.max(200, r.width), nh = Math.max(200, r.height);
-  const dpr = window.devicePixelRatio || 1;
-  cv.width = Math.round(nw*dpr); cv.height = Math.round(nh*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  DPR = dpr;
-  const fx = nw/W, fy = nh/H;
-  balls.forEach(b => { b.x*=fx; b.y*=fy; });
-  rCount = 0;
-  pos.x*=fx; pos.y*=fy;
+  DPR = window.devicePixelRatio || 1;
+  cv.width = Math.round(nw*DPR); cv.height = Math.round(nh*DPR);
   W = nw; H = nh;
-  scale = clamp(Math.min(W,H)/600, 0.6, 1.3);
-  posToAng();
-  buildBg();
-  ballSprites.clear();
   needDraw = true;
   w3Resize();
-}
-
-/* Fundo (cor da arena + grade de pontos) desenhado uma vez por tamanho, num canvas fora da tela.
-   Antes eram centenas de fillRect por quadro; agora é um drawImage 1:1 em pixels. */
-let DPR = 1;
-const bgCv = document.createElement('canvas'), bgCtx = bgCv.getContext('2d');
-function buildBg(){
-  bgCv.width = cv.width; bgCv.height = cv.height;
-  bgCtx.setTransform(DPR,0,0,DPR,0,0);
-  bgCtx.fillStyle = COL.arena; bgCtx.fillRect(0,0,W,H);
-  bgCtx.fillStyle = COL.dot;
-  for(let gx = 24; gx < W; gx += 48) for(let gy = 24; gy < H; gy += 48) bgCtx.fillRect(gx-1, gy-1, 2, 2);
-}
-
-/* Bolinha com brilho: o shadowBlur é a parte cara do Canvas 2D. Ela é pintada uma vez por raio
-   num sprite e depois só copiada com drawImage. Durante o "pop" de entrada (140 ms, raio mudando)
-   ela é pintada direto, como antes. */
-const ballSprites = new Map();
-function paintBall(g, x, y, r){
-  g.shadowColor = COL.target; g.shadowBlur = 16;
-  g.fillStyle = COL.target; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-  g.shadowBlur = 0;                       // em vez de save()/restore(): desfaz só o que mudou
-  g.fillStyle = COL.core;   g.beginPath(); g.arc(x, y, r*.72, 0, TAU); g.fill();
-  g.fillStyle = COL.target; g.beginPath(); g.arc(x, y, r*.46, 0, TAU); g.fill();
-  g.fillStyle = COL.core;   g.beginPath(); g.arc(x, y, r*.2, 0, TAU); g.fill();
-}
-function ballSprite(r){
-  const key = Math.round(r*100);
-  let sp = ballSprites.get(key);
-  if(!sp){
-    if(ballSprites.size > 32) ballSprites.clear();
-    const size = Math.ceil((r + 20)*2*DPR);     // 20 px de margem para o brilho (shadowBlur 16)
-    const c = document.createElement('canvas'); c.width = c.height = size;
-    const g = c.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0);
-    const half = size/DPR/2;
-    paintBall(g, half, half, r);
-    sp = { c, half };
-    ballSprites.set(key, sp);
-  }
-  return sp;
 }
 if('ResizeObserver' in window) new ResizeObserver(resize).observe(field);
 window.addEventListener('resize', resize);
 
-/* ---------- Bolinhas ---------- */
-function spawn(){
-  const r = mode.r * scale * cfg.size;
-  let x, y, tries = 0, ok;
-  do{
-    if(mode.spawn === 'center'){
-      const a = Math.random()*Math.PI*2, d = Math.sqrt(Math.random())*Math.min(W,H)*0.22;
-      x = W/2 + Math.cos(a)*d; y = H/2 + Math.sin(a)*d;
-    }else if(mode.spawn === 'sides'){
-      flickSide ^= 1;
-      x = flickSide ? W - r - W*0.08 : r + W*0.08;
-      y = H*0.22 + Math.random()*H*0.56;
-    }else{
-      x = r + 16 + Math.random()*(W - 2*r - 32);
-      y = r + 16 + Math.random()*(H - 2*r - 32);
-    }
-    tries++;
-    ok = true;
-    for(let i=0;i<balls.length;i++){ const o = balls[i]; if(Math.hypot(o.x-x,o.y-y) < (o.r + r)*1.4 + 10){ ok = false; break; } }
-    if(ok && lastHit && mode.spawn !== 'sides') ok = Math.hypot(lastHit.x-x,lastHit.y-y) > r*3;
-  }while(!ok && tries < 40);
-  const b = ballPool.pop() || {};
-  b.x = x; b.y = y; b.r = r; b.age = 0; b.life = mode.life || 0; b.vx = 0; b.vy = 0; b.turn = 0;
-  if(mode.speed) aimBall(b, Math.random()*Math.PI*2, 1);
-  balls.push(b);
-}
-
-function aimBall(b, a, f){
-  const v = mode.speed * scale * f;
-  b.vx = Math.cos(a)*v; b.vy = Math.sin(a)*v;
-  b.turn = 400 + Math.random()*800;
-}
-
-function moveBall(b, dt){
-  const s = dt/1000;
-  b.x += b.vx*s; b.y += b.vy*s;
-  if(b.x < b.r){ b.x = b.r; b.vx = Math.abs(b.vx); }
-  if(b.x > W-b.r){ b.x = W-b.r; b.vx = -Math.abs(b.vx); }
-  if(b.y < b.r){ b.y = b.r; b.vy = Math.abs(b.vy); }
-  if(b.y > H-b.r){ b.y = H-b.r; b.vy = -Math.abs(b.vy); }
-  if(mode.track){
-    b.turn -= dt;
-    if(b.turn <= 0){
-      const a = Math.atan2(b.vy, b.vx) + (Math.random()-0.5)*Math.PI*1.4;
-      aimBall(b, a, 0.6 + Math.random()*0.7);
-    }
-  }
-}
-
-function fillBalls(){
-  while(balls.length < mode.count) spawn();
-}
-
-/* ---------- Fases ---------- */
-function setPhase(p){
-  phase = p;
-  needDraw = true;
-  cv.classList.toggle('hide-cursor', (p==='running' || p==='count') && !locked);
-}
-
-function resetRun(){
-  releaseBalls(); pCount = 0; rCount = 0;
-  hits = misses = escaped = sumRt = streak = bestStreak = sumOff = 0;
-  trackT = onT = onRun = bestOnRun = 0; onTarget = false;
-  heads = 0; hitMark.life = 0;
-  lastHit = null; flickSide = 0;
-  w3Clear();
-  remaining = cfg.dur * 1000;
-  pos.x = W/2; pos.y = H/2; ang.x = 0; ang.y = 0;
-}
-
-function lockPointer(){
-  try{
-    const r = cv.requestPointerLock({ unadjustedMovement:true });
-    if(r && r.catch) r.catch(() => { try{ const r2 = cv.requestPointerLock(); if(r2 && r2.catch) r2.catch(() => {}); }catch(e){} });
-  }catch(e){
-    try{ cv.requestPointerLock(); }catch(e2){}
-  }
-}
-function unlockPointer(){ try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){} }
-
-function startRun(){
-  if(mode.link){ location.href = mode.link; return; }
-  if(mode.three && !w3.ready){
-    showOverlay('<p class="ov-kicker">Bonecos 3D</p><h2>Carregando…</h2><p class="ov-meta">Preparando a arena 3D</p>');
-    ensureThree().then(() => { w3Init(); if(mode.three) startRun(); }).catch(show3dError);
-    return;
-  }
-  resetRun();
-  cdLeft = 3000;
-  if(cfg.full && !document.fullscreenElement){
-    try{
-      const fp = document.querySelector('.stage').requestFullscreen();
-      if(fp && fp.catch) fp.catch(() => {});
-    }catch(e){}
-  }
-  hideOverlay();
-  lockPointer();
-  setPhase('count');
-}
-
-function beginPlay(){
-  setPhase('running');
-  if(mode.three) w3Fill(); else fillBalls();
-}
-
-function pauseRun(){
-  if(phase !== 'running' && phase !== 'count') return;
-  resumeTo = phase;
-  setPhase('paused');
-  unlockPointer();
-  showOverlay(
-    '<p class="ov-kicker">Pausado</p><h2>' + mode.name + '</h2>' +
-    '<p class="ov-meta">Tempo restante ' + fmtTime(remaining) + '</p>' +
-    '<div class="ov-actions"><button class="btn primary" data-act="resume" type="button">Continuar</button>' +
-    '<button class="btn" data-act="quit" type="button">Encerrar treino</button></div>'
-  );
-}
-
-function resumeRun(){
-  hideOverlay();
-  lockPointer();
-  setPhase(resumeTo);
-}
-
-function quitRun(){
-  unlockPointer();
-  setPhase('idle');
-  releaseBalls(); pCount = 0; rCount = 0;
-  w3Clear();
-  remaining = cfg.dur * 1000;
-  showIdle();
-}
-
-function runScore(){ return mode.track ? Math.round(onT/100) : hits; }
-
-function sparkline(vals){
-  if(vals.length < 2) return '';
-  const w = 280, h = 48, max = Math.max(...vals), min = Math.min(...vals), span = (max - min) || 1;
-  const pts = vals.map((v,i) => [i/(vals.length-1)*w, h - 4 - (v-min)/span*(h-8)]);
-  const d = pts.map((p,i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-  const last = pts[pts.length-1];
-  return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Evolução das últimas ' + vals.length + ' partidas">' +
-    '<path d="' + d + '" fill="none" stroke="' + C('--muted') + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
-    '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="4" fill="' + C('--accent') + '"/></svg>';
-}
-
-function finishRun(){
-  setPhase('done');
-  unlockPointer();
-  releaseBalls(); held = false;
-  w3Clear();
-  const score = runScore();
-  const prev = getBest(mode, cfg.dur);
-  const record = score > prev && score > 0;
-  if(record) setBest(mode, cfg.dur, score);
-  const past = getHist(mode, cfg.dur).slice(-10).map(e => e.s);
-  const shots = hits + misses;
-  const accPct = mode.track ? (trackT ? Math.round(onT/trackT*100) : 0) : (shots ? Math.round(hits/shots*100) : 0);
-  pushHist(mode, cfg.dur, { s:score, a:accPct, d:Date.now() });
-  renderModes();
-
-  let cells;
-  if(mode.track){
-    cells =
-      '<div class="main"><b>' + score + '</b><small>Pontos</small></div>' +
-      '<div><b>' + accPct + '%</b><small>Tempo na mira</small></div>' +
-      '<div><b>' + fmt(onT/1000, 1) + ' s</b><small>Total na mira</small></div>' +
-      '<div><b>' + fmt(bestOnRun/1000, 1) + ' s</b><small>Maior trecho</small></div>';
-  }else if(mode.three){
-    cells =
-      '<div class="main"><b>' + hits + '</b><small>Abates</small></div>' +
-      '<div><b>' + (shots ? accPct + '%' : '—') + '</b><small>Precisão</small></div>' +
-      '<div><b>' + (hits ? Math.round(sumRt/hits) + ' ms' : '—') + '</b><small>Tempo por alvo</small></div>' +
-      '<div><b>' + (hits ? Math.round(heads/hits*100) + '%' : '—') + '</b><small>Na cabeça</small></div>' +
-      '<div><b>' + bestStreak + '</b><small>Melhor sequência</small></div>' +
-      '<div><b>' + misses + '</b><small>Erros</small></div>';
-  }else{
-    const acc = shots ? accPct + '%' : '—';
-    const avg = hits ? Math.round(sumRt/hits) + ' ms' : '—';
-    const center = hits ? Math.round((1 - sumOff/hits)*100) + '%' : '—';
-    cells =
-      '<div class="main"><b>' + hits + '</b><small>Acertos</small></div>' +
-      '<div><b>' + acc + '</b><small>Precisão</small></div>' +
-      '<div><b>' + avg + '</b><small>Tempo por alvo</small></div>' +
-      '<div><b>' + center + '</b><small title="Quanto mais perto do centro da bolinha, maior">Centralização</small></div>' +
-      '<div><b>' + bestStreak + '</b><small>Melhor sequência</small></div>' +
-      '<div><b>' + misses + (mode.life ? ' + ' + escaped : '') + '</b><small>' + (mode.life ? 'Erros + fugas' : 'Erros') + '</small></div>';
-  }
-
-  let trend = '';
-  if(past.length){
-    const mean = past.reduce((a,b) => a+b, 0) / past.length;
-    const diff = score - mean;
-    const sign = diff > 0.5 ? '+' : '';
-    trend = '<div class="trend">' + sparkline(getHist(mode, cfg.dur).slice(-20).map(e => e.s)) +
-      '<p>Média das últimas ' + past.length + ': ' + fmt(mean, 0) +
-      ' · <span class="' + (diff > 0.5 ? 'up' : '') + '">' + sign + fmt(diff, 0) + '</span></p></div>';
-  }
-
-  showOverlay(
-    '<p class="ov-kicker">Treino concluído</p><h2>' + mode.name + '</h2>' +
-    (record ? '<p class="record">Novo recorde para ' + fmtTime(cfg.dur*1000) + '!</p>' : '') +
-    '<div class="results">' + cells + '</div>' + trend +
-    '<div class="ov-actions"><button class="btn primary" data-act="start" type="button">Treinar de novo</button>' +
-    '<button class="btn" data-act="setup" type="button">Ajustar sensibilidade</button></div>' +
-    '<p class="keys"><kbd>Espaço</kbd> ou <kbd>R</kbd> para treinar de novo</p>'
-  );
-}
-
-/* ---------- Overlay ---------- */
-function focusStart(){
-  const b = overlay.querySelector('[data-act="start"], a.btn.primary');
-  if(b) b.focus({ preventScroll:true });
-}
-function showOverlay(html){ overlay.innerHTML = html; overlay.hidden = false; }
-function hideOverlay(){ overlay.hidden = true; overlay.innerHTML = ''; }
-const hudTimeEl = document.querySelector('.hud-time'), hudStatsEl = document.querySelector('.hud-stats');
-function showIdle(){
-  /* no 1 v 1 não há cronômetro nem acertos aqui: o placar fica na página do duelo */
-  hudTimeEl.style.visibility = hudStatsEl.style.visibility = mode.link ? 'hidden' : '';
-  if(mode.link){
-    showOverlay(
-      '<p class="ov-kicker">Duelo</p><h2>' + mode.name + '</h2>' +
-      '<p class="ov-desc">' + mode.desc + '</p>' +
-      '<p class="ov-meta">Tiro no peito tira 1 vida · na cabeça tira 3 · WASD anda · R recarrega</p>' +
-      '<div class="ov-actions"><a class="btn primary" href="' + mode.link + '" style="padding:12px 28px;font-size:16px;text-decoration:none">Jogar 1 v 1</a></div>' +
-      '<p class="ov-note">Abre o arquivo 1v1.html, que precisa estar na mesma pasta deste. Sua sensibilidade vai junto.</p>'
-    );
-    return;
-  }
-  showOverlay(
-    '<p class="ov-kicker">Treino</p><h2>' + mode.name + '</h2>' +
-    '<p class="ov-desc">' + mode.desc + '</p>' +
-    '<p class="ov-meta">Duração ' + fmtTime(cfg.dur*1000) + ' · Espaço inicia · Esc pausa</p>' +
-    '<button class="btn primary" data-act="start" type="button" style="padding:12px 28px;font-size:16px">Iniciar treino</button>' +
-    '<p class="ov-note">O mouse fica preso na arena durante o treino. Se o navegador não permitir, vale a sensibilidade do sistema.</p>'
-  );
-}
-overlay.addEventListener('click', e => {
-  const b = e.target.closest('[data-act]');
-  if(!b) return;
-  const a = b.dataset.act;
-  if(a === 'start') startRun();
-  else if(a === 'resume') resumeRun();
-  else if(a === 'quit') quitRun();
-  else if(a === 'setup') openSetup();
-});
-
-/* ---------- Entrada do mouse ---------- */
-document.addEventListener('mousemove', e => {
-  if(!locked) return;
-  const k = cfg.sens * YAW[cfg.game] * cfg.fine * (cfg.dprFix ? (window.devicePixelRatio || 1) : 1);   // graus por unidade do mouse
-  if(mode.three){ w3Look(e.movementX*k, e.movementY*k); return; }
-  ang.x += e.movementX*k;
-  ang.y += e.movementY*k;
-  angToPos();
-});
-/* Graus por unidade de movimento, a mesma conta do jogo. */
-const degPerCount = () => cfg.sens * YAW[cfg.game] * cfg.fine * (cfg.dprFix ? (window.devicePixelRatio || 1) : 1);
-let touchLast = null;
-cv.addEventListener('pointermove', e => {
-  if(locked) return;
-  if(mode.three){
-    /* Sem o mouse preso (ex.: dentro de uma pré-visualização), a câmera continua girando com o movimento
-       do mouse; no toque, arrastar o dedo gira a câmera. A mira fica sempre no centro. */
-    if(phase !== 'running' && phase !== 'count') return;
-    if(e.pointerType === 'touch'){
-      if(touchLast){ w3Look((e.clientX - touchLast.x)*.22, (e.clientY - touchLast.y)*.22); }
-      touchLast = { x:e.clientX, y:e.clientY };
-    }else{
-      const k = degPerCount();
-      w3Look((e.movementX || 0)*k, (e.movementY || 0)*k);
-    }
-    return;
-  }
-  const r = cv.getBoundingClientRect();
-  pos.x = clamp(e.clientX - r.left, 0, W);
-  pos.y = clamp(e.clientY - r.top, 0, H);
-});
-cv.addEventListener('pointerdown', e => {
-  if(e.button !== 0) return;
-  held = true;
-  if(e.pointerType === 'touch') touchLast = { x:e.clientX, y:e.clientY };
-  if(!locked && !mode.three){
-    const r = cv.getBoundingClientRect();
-    pos.x = clamp(e.clientX - r.left, 0, W);
-    pos.y = clamp(e.clientY - r.top, 0, H);
-  }
-  shoot();
-});
-document.addEventListener('pointerup', e => { if(e.button === 0) held = false; });
-document.addEventListener('pointercancel', () => { held = false; });
-document.addEventListener('pointerlockchange', () => {
-  locked = document.pointerLockElement === cv;
-  if(locked){ if(mode.three){ pos.x = W/2; pos.y = H/2; } else posToAng(); }
-  cv.classList.toggle('hide-cursor', (phase==='running' || phase==='count') && !locked);
-  if(!locked && (phase === 'running' || phase === 'count')) pauseRun();
-});
-document.addEventListener('keydown', e => {
-  if(e.key === 'Escape' && !locked){ pauseRun(); return; }
-  if(!setupEl.hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  const tag = (e.target && e.target.tagName) || '';
-  if(/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(tag) && e.key !== 'r' && e.key !== 'R') return;
-  if(e.key === ' ' || e.key === 'Enter'){
-    if(phase === 'idle' || phase === 'done'){ e.preventDefault(); startRun(); }
-    else if(phase === 'paused'){ e.preventDefault(); resumeRun(); }
-  }else if(e.key === 'r' || e.key === 'R'){
-    if(phase !== 'idle'){ e.preventDefault(); startRun(); }
-  }
-});
-document.addEventListener('visibilitychange', () => { if(document.hidden) pauseRun(); });
-
-function popScale(b){
-  if(reduceMotion) return 1;
-  const t = Math.min(1, b.age/140);
-  return 1 - Math.pow(1-t, 3);
-}
-
-function shoot(){
-  if(phase !== 'running' || mode.track) return;
-  if(mode.three){
-    const r = w3Shoot();
-    shotSound();
-    if(r){
-      hits++; streak++; bestStreak = Math.max(bestStreak, streak); sumRt += r.rt;
-      if(r.head) heads++;
-      hitMark.life = 1; hitMark.head = r.head;
-      tone(r.head ? 1250 : 900, .08, 'sine', .08);
-    }else{
-      misses++; streak = 0;
-    }
-    return;
-  }
-  let idx = -1;
-  for(let i = balls.length-1; i >= 0; i--){
-    const b = balls[i];
-    if(Math.hypot(b.x-pos.x, b.y-pos.y) <= b.r * Math.max(popScale(b), 0.6)){ idx = i; break; }
-  }
-  if(idx >= 0){
-    const b = balls[idx];
-    const rt = b.age + Math.max(0, performance.now() - lastFrame);
-    hits++; streak++; bestStreak = Math.max(bestStreak, streak); sumRt += rt;
-    sumOff += clamp(Math.hypot(b.x-pos.x, b.y-pos.y) / b.r, 0, 1);
-    lastHitPos.x = b.x; lastHitPos.y = b.y; lastHit = lastHitPos;
-    if(!reduceMotion){
-      for(let i=0;i<10;i++){
-        const a = Math.random()*Math.PI*2, s = 60 + Math.random()*140;
-        addParticle(b.x, b.y, Math.cos(a)*s, Math.sin(a)*s);
-      }
-    }
-    removeBall(idx);
-    fillBalls();
-    tone(900, .07, 'sine', .08);
-  }else{
-    misses++; streak = 0;
-    addRipple(pos.x, pos.y);
-    tone(150, .09, 'triangle', .06);
-  }
-}
-
-/* ---------- Modo 3D (Bonecos 3D) ----------
-   Three.js é carregado só quando o modo é escolhido. 1 unidade = 1 metro.
-   A câmera usa o mesmo campo de visão do jogo escolhido, então a sensibilidade bate com a do jogo. */
+/* =========================================================
+   3D — Three.js, 1 unidade = 1 metro
+   A câmera usa o mesmo campo de visão do jogo escolhido, então a sensibilidade bate com a do jogo.
+   ========================================================= */
 const THREE_URLS = [
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
   'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
 ];
-const cv3 = $('#cv3');
 const w3 = {
   ready:false, renderer:null, scene:null, camera:null, gun:null, flash:null, flashLight:null, ray:null,
-  solids:[], bots:[], dying:[], decals:[], geo:null,
-  yaw:0, pitch:0, kick:0, flashT:0, lastX:null, swayX:0, swayY:0, time:0,
-  free:[], decalNext:0, dirty:true, targets:[], hits:[]
+  solids:[], plat:[], bots:[], orbs:[], dying:[], decals:[], geo:null, freeBots:[], freeOrbs:[],
+  yaw:0, pitch:0, kick:0, flashT:0, lastX:null, swayX:0, swayY:0, time:0, side:0,
+  decalNext:0, dirty:true, targets:[], hits:[]
 };
 const BOT_COLOR = 0xffc928;
 const PLAT_Y = 0.95;
 const ARENA3 = { minX:-7.5, maxX:7.5, minZ:-12.5, maxZ:-7.2 };
 const CAM_POS = [0, 1.7, 2];
-const rnd = (a,b) => a + Math.random()*(b-a);
+const ORB_COLOR = 0xff4655, ORB_HOT = 0x3fd1c4;
+const ORB_DIST = [9, 13];
+const POP_MS = 140;
 
 let threeLoad = null;
 function ensureThree(){
@@ -872,17 +541,13 @@ function ensureThree(){
 function show3dError(){
   setPhase('idle');
   showOverlay(
-    '<p class="ov-kicker">Bonecos 3D</p><h2>Sem 3D por agora</h2>' +
+    '<p class="ov-kicker">3D</p><h2>Sem 3D por agora</h2>' +
     '<p class="ov-desc">Não deu para carregar a biblioteca 3D. Confira a conexão com a internet e tente de novo.</p>' +
     '<button class="btn primary" data-act="start" type="button">Tentar de novo</button>'
   );
 }
 
-function show3d(on){
-  cv3.hidden = !on;
-  needDraw = true; w3.dirty = true;
-  if(on && !w3.ready) ensureThree().then(() => { w3Init(); }).catch(() => {});
-}
+function show3d(on){ cv3.hidden = !on; needDraw = true; w3.dirty = true; }
 
 /* Textura de grade, desenhada num canvas para não depender de imagens. */
 function gridTex(base, line, repX, repY){
@@ -898,7 +563,7 @@ function gridTex(base, line, repX, repY){
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(repX, repY);
-  t.anisotropy = 8;
+  t.anisotropy = 4;
   return t;
 }
 
@@ -909,56 +574,71 @@ function w3Init(){
   try{
     renderer = new T.WebGLRenderer({ canvas:cv3, antialias:true, powerPreference:'high-performance' });
   }catch(e){ show3dError(); return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   const scene = new T.Scene();
-  scene.background = new T.Color(0x1b2329);
-  scene.fog = new T.Fog(0x1b2329, 18, 40);
+  scene.background = new T.Color(0x0f1923);
+  scene.fog = new T.Fog(0x0f1923, 20, 46);
 
   const camera = new T.PerspectiveCamera(70, W/H, 0.02, 100);
   camera.rotation.order = 'YXZ';
   camera.position.set(CAM_POS[0], CAM_POS[1], CAM_POS[2]);
   scene.add(camera);
 
-  scene.add(new T.HemisphereLight(0xe6eef3, 0x20292f, 0.85));
+  scene.add(new T.HemisphereLight(0xdfe9f2, 0x1a2530, 0.95));
   const sun = new T.DirectionalLight(0xffffff, 0.55);
   sun.position.set(6, 12, 8);
   scene.add(sun);
 
   /* Sala: chão, paredes e teto com grade de 2 m. */
-  const wallMat = (rx, ry) => new T.MeshLambertMaterial({ map:gridTex('#36424c', '#5b6b77', rx, ry) });
+  const wallMat = (rx, ry) => new T.MeshLambertMaterial({ map:gridTex('#1c2a37', '#3a4d5f', rx, ry) });
   const plane = (w, h, mat, x, y, z, rx, ry) => {
     const m = new T.Mesh(new T.PlaneGeometry(w, h), mat);
     m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, 0);
     scene.add(m); w3.solids.push(m); return m;
   };
-  plane(28, 32, new T.MeshLambertMaterial({ map:gridTex('#2b343b', '#4e5d68', 14, 16) }), 0, 0, -6, -Math.PI/2);
+  plane(28, 32, new T.MeshLambertMaterial({ map:gridTex('#16222d', '#2f4254', 14, 16) }), 0, 0, -6, -Math.PI/2);
   plane(28, 9, wallMat(14, 4.5), 0, 4.5, -22);
   plane(32, 9, wallMat(16, 4.5), -14, 4.5, -6, 0, Math.PI/2);
   plane(32, 9, wallMat(16, 4.5), 14, 4.5, -6, 0, -Math.PI/2);
   plane(28, 9, wallMat(14, 4.5), 0, 4.5, 10, 0, Math.PI);
-  plane(28, 32, new T.MeshBasicMaterial({ color:0x2a343b }), 0, 9, -6, Math.PI/2);
+  plane(28, 32, new T.MeshBasicMaterial({ color:0x111c26 }), 0, 9, -6, Math.PI/2);
 
-  /* Plataforma onde os bonecos ficam e a mureta da frente. */
-  const box = (w, h, d, color, x, y, z) => {
-    const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshLambertMaterial({ color }));
-    m.position.set(x, y, z); scene.add(m); w3.solids.push(m); return m;
+  const box = (w, h, d, color, x, y, z, basic, platform) => {
+    const mat = basic ? new T.MeshBasicMaterial({ color }) : new T.MeshLambertMaterial({ color });
+    const m = new T.Mesh(new T.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z); scene.add(m);
+    if(!basic) w3.solids.push(m);
+    if(platform) w3.plat.push(m);
+    return m;
   };
-  box(18, PLAT_Y, 8, 0x3d4a54, 0, PLAT_Y/2, -10);
-  box(18, 1.3, 0.3, 0x4b5a66, 0, 1.3/2, -5.85);
-  box(18, 0.06, 0.34, 0x5fd4e8, 0, 1.33, -5.85);
+  /* Faixas vermelhas na parede do fundo. */
+  box(28, .08, .06, 0xff4655, 0, .06, -21.95, true);
+  box(28, .08, .06, 0xff4655, 0, 8.9, -21.95, true);
+  /* Plataforma onde os bonecos ficam e a mureta da frente (só no modo Bonecos 3D). */
+  box(18, PLAT_Y, 8, 0x2a3a4a, 0, PLAT_Y/2, -10, false, true);
+  box(18, 1.3, 0.3, 0x34485b, 0, 1.3/2, -5.85, false, true);
+  box(18, 0.06, 0.34, 0xff4655, 0, 1.33, -5.85, true, true);
 
-  /* Geometrias dos bonecos, compartilhadas. */
+  /* Geometrias compartilhadas. */
   w3.geo = {
     body: new T.CylinderGeometry(0.34, 0.34, 1.05, 20),
     cap:  new T.SphereGeometry(0.34, 20, 12),
     head: new T.SphereGeometry(0.21, 20, 14),
     neck: new T.CylinderGeometry(0.1, 0.12, 0.12, 12),
+    orb:  new T.SphereGeometry(1, 24, 16),
     decal:new T.CircleGeometry(0.045, 10)
   };
-  w3.decalMat = new T.MeshBasicMaterial({ color:0x0b0f12, transparent:true, opacity:.75, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 });
-  /* pool de 40 marcas de tiro em anel (a 41ª reaproveita a mais antiga, como antes) */
+  w3.decalMat = new T.MeshBasicMaterial({ color:0x05090d, transparent:true, opacity:.75, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2 });
   for(let i=0;i<40;i++){ const d = new T.Mesh(w3.geo.decal, w3.decalMat); d.visible = false; scene.add(d); w3.decals.push(d); }
   w3.ndc = new T.Vector2(0, 0); w3.n = new T.Vector3(); w3.look = new T.Vector3();
+  w3.pv = new T.Vector3(); w3.tmp = new T.Vector3(); w3.sph = new T.Sphere();
+
+  /* Brilho das esferas (sprite com degradê). */
+  const hc = document.createElement('canvas'); hc.width = hc.height = 64;
+  const hg = hc.getContext('2d'), gr = hg.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.35, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  hg.fillStyle = gr; hg.fillRect(0,0,64,64);
+  w3.haloTex = new T.CanvasTexture(hc);
 
   w3.gun = buildGun(T);
   camera.add(w3.gun);
@@ -967,21 +647,29 @@ function w3Init(){
   w3.ray = new T.Raycaster();
   w3.ready = true;
   w3.dirty = true;
+  w3SetMode();
   w3Resize();
+}
+
+/* Plataforma e mureta só aparecem no Bonecos 3D; nos outros treinos o espaço fica livre para as esferas. */
+function w3SetMode(){
+  if(!w3.ready) return;
+  w3.plat.forEach(m => { m.visible = !!mode.bots; });
+  w3.dirty = true;
 }
 
 /* Pistola simples e a mão direita segurando, presas à câmera. */
 function buildGun(T){
   const g = new T.Group();
   const mat = c => new T.MeshLambertMaterial({ color:c });
-  const slideM = mat(0x3a4148), frameM = mat(0x23282d), metalM = mat(0x121518), accentM = mat(0xffb020);
+  const slideM = mat(0x3a4148), frameM = mat(0x23282d), metalM = mat(0x121518), accentM = mat(0xff4655);
   const skinM = mat(0xd99b74), sleeveM = mat(0x24343f);
   const box = (w,h,d,m,x,y,z,rx,parent) => {
     const o = new T.Mesh(new T.BoxGeometry(w,h,d), m);
     o.position.set(x,y,z); o.rotation.x = rx || 0; (parent || g).add(o); return o;
   };
 
-  // Ferrolho, com faixa amarela e ranhuras atrás.
+  // Ferrolho, com faixa vermelha e ranhuras atrás.
   box(.068, .072, .36, slideM, 0, .052, -.04);
   box(.07, .018, .22, accentM, 0, .07, -.06);
   for(let i = 0; i < 4; i++) box(.071, .05, .007, metalM, 0, .05, .085 + i*.02);
@@ -995,7 +683,7 @@ function buildGun(T){
   box(.022, .012, .085, frameM, 0, -.07, -.055);
   box(.022, .055, .012, frameM, 0, -.045, -.098);
   box(.012, .035, .01, metalM, 0, -.04, -.045);
-  // Cabo inclinado com detalhe amarelo.
+  // Cabo inclinado com detalhe vermelho.
   box(.058, .2, .082, frameM, 0, -.115, .075, -.28);
   box(.06, .05, .05, accentM, 0, -.2, .1, -.28);
 
@@ -1038,7 +726,12 @@ function w3Look(dYaw, dPitch){
   w3.swayY = clamp(w3.swayY + dYaw*RAD*.35, -.12, .12);
   w3.swayX = clamp(w3.swayX + (p - w3.pitch)*RAD*.35, -.1, .1);
   w3.pitch = p;
-  pos.x = W/2; pos.y = H/2;
+}
+function w3Aim(){
+  const c = w3.camera;
+  c.rotation.y = -w3.yaw*RAD;
+  c.rotation.x = -w3.pitch*RAD;
+  c.updateMatrixWorld();
 }
 
 function vFov(){ return 2*Math.atan(Math.tan(FOV[cfg.game]*RAD/2) * 9/16) / RAD; }
@@ -1052,6 +745,7 @@ function w3Resize(){
   w3.dirty = true;
 }
 
+/* ---------- Bonecos (modo Bonecos 3D) ---------- */
 function makeBot(){
   const T = THREE, g = new T.Group();
   const m = new T.MeshLambertMaterial({ color:BOT_COLOR, emissive:0x000000 });
@@ -1072,8 +766,7 @@ function w3Spawn(){
     ok = !w3.bots.some(b => Math.abs(b.position.x - x) < 1.6);   // lado a lado, sem um esconder o outro
     if(ok && w3.lastX !== null) ok = Math.abs(w3.lastX - x) > 1.5;
   }while(!ok && tries < 40);
-  /* pool de bonecos: reaproveita um que já morreu em vez de criar grupo, malhas e material novos */
-  const b = w3.free.pop() || makeBot();
+  const b = w3.freeBots.pop() || makeBot();
   const u0 = b.userData;
   u0.age = 0; u0.t = 0; u0.mat.emissive.setHex(0x000000);
   b.rotation.set(0, 0, 0); b.scale.set(1, 1, 1);
@@ -1084,17 +777,93 @@ function w3Spawn(){
   w3.scene.add(b); w3.bots.push(b);
 }
 
-function w3Fill(){ if(w3.ready) while(w3.bots.length < mode.count) w3Spawn(); }
+/* ---------- Esferas (os 7 primeiros treinos) ----------
+   Cada esfera vive em coordenadas esféricas em volta da câmera (az = para a direita, el = para cima, d = distância),
+   então a velocidade em °/s é a mesma em qualquer distância. */
+function makeOrb(){
+  const T = THREE;
+  const mat = new T.MeshStandardMaterial({ color:ORB_COLOR, emissive:ORB_COLOR, emissiveIntensity:.55, roughness:.3, metalness:.05, transparent:true });
+  const mesh = new T.Mesh(w3.geo.orb, mat);
+  const hm = new T.SpriteMaterial({ map:w3.haloTex, color:ORB_COLOR, transparent:true, blending:T.AdditiveBlending, depthWrite:false, opacity:.5 });
+  const halo = new T.Sprite(hm);
+  halo.scale.setScalar(4);
+  halo.raycast = () => {};            // o brilho não conta como acerto
+  mesh.add(halo);
+  mesh.userData = { isOrb:true, halo, age:0, life:0, r:.3, az:0, el:0, d:10, vaz:0, vel:0, turn:0, t:0, hot:false, b:null };
+  return mesh;
+}
 
-function disposeBot(b){ w3.scene.remove(b); w3.free.push(b); }   // volta para o pool
+const inRoom = (x,z) => Math.abs(x) < 12.5 && z > -20.5 && z < 8.5;
+/* Calcula a posição no mundo; se sair da sala (ex.: virando para trás), aproxima a esfera. */
+function orbCalc(az, el, d, r, out){
+  const a = az*RAD, e = el*RAD, c = Math.cos(e);
+  let x, z, i = 0;
+  for(; i < 10; i++){
+    x = CAM_POS[0] + d*c*Math.sin(a); z = CAM_POS[2] - d*c*Math.cos(a);
+    if(inRoom(x,z)) break;
+    d *= .85;
+  }
+  const y = clamp(CAM_POS[1] + d*Math.sin(e), r + .25, 7.6);
+  return out.set(x, y, z);
+}
+const orbPlace = o => { const u = o.userData; orbCalc(u.az, u.el, u.d, u.r, o.position); };
+
+function aimOrb(u, a, f){
+  const M = mode.orb, v = M.speed * f;
+  u.vaz = Math.cos(a)*v; u.vel = Math.sin(a)*v*.7;
+  u.turn = rnd(400, 1200);
+}
+
+function orbSpawn(){
+  const M = mode.orb, r = M.r * cfg.size;
+  const o = w3.freeOrbs.pop() || makeOrb(), u = o.userData;
+  const p = w3.tmp;
+  let az, el, d, tries = 0, ok;
+  do{
+    d = rnd(ORB_DIST[0], ORB_DIST[1]);
+    if(M.area === 'center'){
+      const a = rnd(0, TAU), rr = Math.sqrt(Math.random())*11;
+      az = Math.cos(a)*rr; el = 5 + Math.sin(a)*rr*.8;
+    }else if(M.area === 'sides'){
+      w3.side = w3.side ? -w3.side : (Math.random() < .5 ? -1 : 1);
+      az = w3.yaw + w3.side*44; el = rnd(0, 14);
+    }else if(M.area === 'track'){
+      az = rnd(-18, 18); el = rnd(4, 14);
+    }else{
+      az = rnd(-36, 36); el = rnd(-3, 19);
+    }
+    tries++;
+    orbCalc(az, el, d, r, p);
+    ok = true;
+    for(let i=0;i<w3.orbs.length;i++){ const q = w3.orbs[i]; if(q.position.distanceTo(p) < (q.userData.r + r)*1.4 + .6){ ok = false; break; } }
+    if(ok && lastKill && M.area !== 'sides') ok = Math.hypot(p.x-lastKill.x, p.y-lastKill.y, p.z-lastKill.z) > r*3 + .3;
+  }while(!ok && tries < 40);
+  u.az = az; u.el = el; u.d = d; u.r = r; u.age = 0; u.t = 0; u.life = M.life || 0; u.vaz = u.vel = 0; u.turn = 0; u.hot = false;
+  u.b = M.area === 'track' ? { a0:-26, a1:26, e0:2, e1:17 } : { a0:-36, a1:36, e0:-3, e1:19 };
+  if(M.speed) aimOrb(u, rnd(0, TAU), 1);
+  o.material.opacity = 1; o.material.emissive.setHex(ORB_COLOR); u.halo.material.opacity = .5; u.halo.material.color.setHex(ORB_COLOR);
+  o.scale.setScalar(reduceMotion ? r : r*.55);
+  orbPlace(o);
+  w3.scene.add(o); w3.orbs.push(o);
+}
+
+function w3Fill(){
+  if(!w3.ready) return;
+  if(mode.orb){ while(w3.orbs.length < mode.orb.n) orbSpawn(); }
+  else if(mode.bots){ while(w3.bots.length < mode.count) w3Spawn(); }
+}
+
+function disposeBot(b){ w3.scene.remove(b); w3.freeBots.push(b); }
+function disposeOrb(o){ w3.scene.remove(o); w3.freeOrbs.push(o); }
+const disposeAny = o => o.userData.isOrb ? disposeOrb(o) : disposeBot(o);
 
 function w3Clear(){
   if(!w3.ready) return;
-  w3.bots.forEach(disposeBot); w3.dying.forEach(disposeBot);
+  w3.bots.forEach(disposeBot); w3.orbs.forEach(disposeOrb); w3.dying.forEach(disposeAny);
   w3.decals.forEach(d => { d.visible = false; });
-  w3.bots.length = 0; w3.dying.length = 0; w3.decalNext = 0;
+  w3.bots.length = 0; w3.orbs.length = 0; w3.dying.length = 0; w3.decalNext = 0;
   w3.dirty = true;
-  w3.yaw = 0; w3.pitch = 0; w3.lastX = null; w3.kick = 0; w3.flashT = 0; w3.swayX = 0; w3.swayY = 0;
+  w3.yaw = 0; w3.pitch = 0; w3.lastX = null; w3.kick = 0; w3.flashT = 0; w3.swayX = 0; w3.swayY = 0; w3.side = 0;
 }
 
 function botOf(obj){
@@ -1102,19 +871,31 @@ function botOf(obj){
   return obj;
 }
 
-/* Dispara um raio do centro da tela (ou do cursor, sem o mouse preso). Retorna {rt, head} no acerto. */
+/* Dispara um raio do centro da tela. Retorna {rt, head, off} no acerto. */
 function w3Shoot(){
   if(!w3.ready) return null;
   w3.kick = 1; w3.flashT = 55;
-  w3.camera.updateMatrixWorld();
+  w3Aim(); w3.scene.updateMatrixWorld();
   w3.ray.setFromCamera(w3.ndc, w3.camera);   // o tiro sai sempre do centro da câmera
-  const tg = w3.targets; tg.length = 0;      // lista de alvos reaproveitada (antes: concat a cada tiro)
+  const tg = w3.targets; tg.length = 0;
   for(let i=0;i<w3.bots.length;i++) tg.push(w3.bots[i]);
-  for(let i=0;i<w3.solids.length;i++) tg.push(w3.solids[i]);
+  for(let i=0;i<w3.orbs.length;i++) tg.push(w3.orbs[i]);
+  for(let i=0;i<w3.solids.length;i++) if(w3.solids[i].visible) tg.push(w3.solids[i]);
   w3.hits.length = 0;
   const hit = w3.ray.intersectObjects(tg, true, w3.hits)[0];
   if(!hit) return null;
-  const bot = botOf(hit.object);
+  const obj = hit.object;
+  if(obj.userData.isOrb){
+    const u = obj.userData;
+    w3.orbs.splice(w3.orbs.indexOf(obj), 1);
+    u.t = 0;
+    lastKill = lastKillPos; lastKillPos.x = obj.position.x; lastKillPos.y = obj.position.y; lastKillPos.z = obj.position.z;
+    const off = clamp(hit.point.distanceTo(obj.position) / Math.max(.001, obj.scale.x), 0, 1);
+    w3.dying.push(obj);
+    w3Fill();
+    return { rt:u.age, head:false, off };
+  }
+  const bot = botOf(obj);
   if(bot){
     w3.bots.splice(w3.bots.indexOf(bot), 1);
     bot.userData.t = 0;
@@ -1122,10 +903,10 @@ function w3Shoot(){
     w3.dying.push(bot);
     w3.lastX = bot.position.x;
     w3Fill();
-    return { rt:bot.userData.age, head:!!hit.object.userData.head };
+    return { rt:bot.userData.age, head:!!obj.userData.head, off:0 };
   }
   if(hit.face){
-    const n = w3.n.copy(hit.face.normal).transformDirection(hit.object.matrixWorld);
+    const n = w3.n.copy(hit.face.normal).transformDirection(obj.matrixWorld);
     const d = w3.decals[w3.decalNext]; w3.decalNext = (w3.decalNext + 1) % w3.decals.length;
     d.position.copy(hit.point).addScaledVector(n, .005);
     d.lookAt(w3.look.copy(hit.point).add(n));
@@ -1148,13 +929,65 @@ function w3Update(dt){
       if(u.turn <= 0){ u.vx = (Math.random() < .5 ? -1 : 1) * rnd(.7, 1.8); u.turn = rnd(500, 1600); }
     }
   }
+  for(let i = w3.orbs.length-1; i >= 0; i--){
+    const o = w3.orbs[i], u = o.userData;
+    u.age += dt;
+    if(u.age < POP_MS && !reduceMotion){ const k = u.age/POP_MS; o.scale.setScalar(u.r*(.55 + .45*(1 - (1-k)*(1-k)*(1-k)))); }
+    else o.scale.setScalar(u.r);
+    if(u.vaz || u.vel){
+      u.az += u.vaz*s; u.el += u.vel*s;
+      const b = u.b;
+      if(u.az < b.a0){ u.az = b.a0; u.vaz = Math.abs(u.vaz); }
+      if(u.az > b.a1){ u.az = b.a1; u.vaz = -Math.abs(u.vaz); }
+      if(u.el < b.e0){ u.el = b.e0; u.vel = Math.abs(u.vel); }
+      if(u.el > b.e1){ u.el = b.e1; u.vel = -Math.abs(u.vel); }
+      if(mode.track){
+        u.turn -= dt;
+        if(u.turn <= 0) aimOrb(u, Math.atan2(u.vel/.7, u.vaz) + (Math.random()-.5)*Math.PI*1.4, .6 + Math.random()*.7);
+      }
+      orbPlace(o);
+    }
+    if(u.life && u.age > u.life){          // Reflexo: a esfera escapou
+      w3.orbs.splice(i, 1); u.t = 0; w3.dying.push(o);
+      escaped++; streak = 0;
+    }
+  }
+  if(mode.orb && w3.orbs.length < mode.orb.n) w3Fill();
+
+  if(mode.track){
+    trackT += dt;
+    const o = w3.orbs[0];
+    let on = false;
+    if(o && held){
+      w3Aim();
+      w3.ray.setFromCamera(w3.ndc, w3.camera);
+      w3.sph.center.copy(o.position); w3.sph.radius = o.scale.x;
+      on = !!w3.ray.ray.intersectSphere(w3.sph, w3.tmp);
+    }
+    if(on){
+      if(!onTarget){ gapSum += offT; gapN++; offT = 0; }
+      onT += dt; onRun += dt; bestOnRun = Math.max(bestOnRun, onRun);
+    }else{ onRun = 0; offT += dt; }
+    if(o && o.userData.hot !== on){
+      o.userData.hot = on;
+      o.material.emissive.setHex(on ? ORB_HOT : ORB_COLOR); o.userData.halo.material.color.setHex(on ? ORB_HOT : ORB_COLOR);
+    }
+    onTarget = on;
+  }
 }
 
-/* Animações que rodam em qualquer fase: queda dos bonecos, recuo da arma e clarão. */
+/* Animações que rodam em qualquer fase: queda dos bonecos, sumiço das esferas, recuo da arma e clarão. */
 function w3Render(dt){
   for(let i = w3.dying.length-1; i >= 0; i--){
     const b = w3.dying[i], u = b.userData;
     u.t += dt;
+    if(u.isOrb){
+      const k = Math.min(1, u.t/200);
+      b.scale.setScalar(u.r*(1 + .8*k));
+      b.material.opacity = 1 - k; u.halo.material.opacity = .5*(1 - k);
+      if(k >= 1 || reduceMotion){ disposeOrb(b); w3.dying.splice(i,1); }
+      continue;
+    }
     const k = Math.min(1, u.t/260);
     b.rotation.x = -k*k*Math.PI/2;
     u.mat.emissive.setScalar(Math.max(0, 1 - u.t/120));
@@ -1181,19 +1014,368 @@ function w3Render(dt){
   w3.renderer.render(w3.scene, c);
 }
 
-/* Disparo: um estalo curto de ruído filtrado. */
-function shotSound(){
-  if(!cfg.sound) return;
+/* ---------- Fases ---------- */
+function setPhase(p){
+  phase = p;
+  needDraw = true;
+  cv.classList.toggle('hide-cursor', (p==='running' || p==='count') && !locked);
+}
+
+function resetRun(){
+  hits = misses = escaped = sumRt = streak = bestStreak = sumOff = heads = 0;
+  trackT = onT = onRun = bestOnRun = offT = gapSum = gapN = 0; onTarget = false; held = false;
+  hitMark.life = 0; lastKill = null;
+  w3Clear();
+  remaining = cfg.dur * 1000;
+}
+
+function lockPointer(){
   try{
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    if(actx.state === 'suspended') actx.resume();
-    const n = Math.floor(actx.sampleRate*.09), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
-    for(let i = 0; i < n; i++) d[i] = (Math.random()*2 - 1) * Math.pow(1 - i/n, 3);
-    const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
-    src.buffer = buf; f.type = 'lowpass'; f.frequency.value = 1600; g.gain.value = .14;
-    src.connect(f); f.connect(g); g.connect(actx.destination);
-    src.start();
-  }catch(e){}
+    const r = cv.requestPointerLock({ unadjustedMovement:true });
+    if(r && r.catch) r.catch(() => { try{ const r2 = cv.requestPointerLock(); if(r2 && r2.catch) r2.catch(() => {}); }catch(e){} });
+  }catch(e){
+    try{ cv.requestPointerLock(); }catch(e2){}
+  }
+}
+function unlockPointer(){ try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){} }
+
+function startRun(){
+  if(mode.link){ location.href = mode.link; return; }
+  if(!w3.ready){
+    showOverlay('<p class="ov-kicker">3D</p><h2>Carregando…</h2><p class="ov-meta">Preparando a arena 3D</p>');
+    ensureThree().then(() => { w3Init(); if(w3.ready && !mode.link) startRun(); }).catch(show3dError);
+    return;
+  }
+  resetRun();
+  cdLeft = 3000;
+  if(cfg.full && !document.fullscreenElement){
+    try{
+      const fp = document.querySelector('.stage').requestFullscreen();
+      if(fp && fp.catch) fp.catch(() => {});
+    }catch(e){}
+  }
+  hideOverlay();
+  lockPointer();
+  setPhase('count');
+}
+
+function beginPlay(){
+  setPhase('running');
+  w3Fill();
+}
+
+function pauseRun(){
+  if(phase !== 'running' && phase !== 'count') return;
+  resumeTo = phase; held = false;
+  setPhase('paused');
+  unlockPointer();
+  showOverlay(
+    '<p class="ov-kicker">Pausado</p><h2>' + mode.name + '</h2>' +
+    '<p class="ov-meta">Tempo restante ' + fmtTime(remaining) + '</p>' +
+    '<div class="ov-actions"><button class="btn primary" data-act="resume" type="button">Continuar</button>' +
+    '<button class="btn" data-act="quit" type="button">Encerrar treino</button></div>'
+  );
+}
+
+function resumeRun(){
+  hideOverlay();
+  lockPointer();
+  setPhase(resumeTo);
+}
+
+function quitRun(){
+  unlockPointer();
+  setPhase('idle');
+  held = false;
+  w3Clear();
+  remaining = cfg.dur * 1000;
+  showIdle();
+}
+
+/* ---------- Cálculo da pontuação ----------
+   Hit-scan: velocidade = acertos por segundo comparados ao "par" do treino; precisão = acertos / (acertos + erros + fugas).
+   Pontos = 100.000 × velocidade × precisão (com curva), ajustado pelo tamanho do alvo. Independe da duração escolhida. */
+function calcScore(){
+  const sm = mode.orb ? (SIZE_MULT[String(cfg.size)] || 1) : 1;
+  if(mode.track){
+    const frac = trackT ? onT/trackT : 0;
+    const reacq = gapN ? gapSum/gapN : 2000;                       // ms para reencontrar a esfera
+    const speed = clamp(1 - (reacq - 250)/1500, 0, 1);
+    const prec = Math.pow(clamp(frac/0.9, 0, 1), 1.3);
+    const score = Math.round(clamp(100000 * prec * (0.7 + 0.3*speed) * sm, 0, 100000));
+    return { score, rank:rankOf(score), acc:frac, speed, rate:0, reacq };
+  }
+  const shots = hits + misses + escaped;
+  const acc = shots ? hits/shots : 0;
+  const rate = hits / cfg.dur;
+  const par = mode.orb ? mode.orb.par : mode.par;
+  const speed = clamp(rate/par, 0, 1);
+  const prec = Math.pow(clamp(acc/0.95, 0, 1), 1.6);
+  const score = Math.round(clamp(100000 * speed * prec * sm, 0, 100000));
+  return { score, rank:rankOf(score), acc, speed, rate, reacq:0 };
+}
+
+function sparkline(vals){
+  if(vals.length < 2) return '';
+  const w = 280, h = 48, max = Math.max(...vals), min = Math.min(...vals), span = (max - min) || 1;
+  const pts = vals.map((v,i) => [i/(vals.length-1)*w, h - 4 - (v-min)/span*(h-8)]);
+  const d = pts.map((p,i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const last = pts[pts.length-1];
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Evolução das últimas ' + vals.length + ' partidas">' +
+    '<path d="' + d + '" fill="none" stroke="' + COL.muted + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="4" fill="' + COL.accent + '"/></svg>';
+}
+
+function finishRun(){
+  setPhase('done');
+  unlockPointer();
+  held = false;
+  const R = calcScore();
+  const prevBest = myBest(mode.id);
+  const record = R.score > prevBest && R.score > 0;
+  const past = getHist(mode).slice(-10).map(e => e.s);
+  const shots = hits + misses;
+  pushHist(mode, { s:R.score, a:Math.round(R.acc*100), d:Date.now() });
+  const bestOnRunS = bestOnRun, onTS = onT, gaps = gapN, reacq = R.reacq;
+  w3Clear();
+  w3.dirty = true;
+
+  let cells;
+  if(mode.track){
+    cells =
+      '<div><b>' + Math.round(R.acc*100) + '%</b><small>Tempo na mira</small></div>' +
+      '<div><b>' + fmt(onTS/1000, 1) + ' s</b><small>Total na mira</small></div>' +
+      '<div><b>' + fmt(bestOnRunS/1000, 1) + ' s</b><small>Maior trecho</small></div>' +
+      '<div><b>' + (gaps ? fmt(reacq/1000, 2) + ' s' : '—') + '</b><small>Para reencontrar</small></div>' +
+      '<div><b>' + gaps + '</b><small>Reencontros</small></div>' +
+      '<div><b>' + Math.round(R.speed*100) + '%</b><small>Reação</small></div>';
+  }else{
+    const acc = (hits + misses + escaped) ? Math.round(R.acc*100) + '%' : '—';
+    const avg = hits ? Math.round(sumRt/hits) + ' ms' : '—';
+    const last = mode.bots
+      ? '<div><b>' + (hits ? Math.round(heads/hits*100) + '%' : '—') + '</b><small>Na cabeça</small></div>'
+      : '<div><b>' + (hits ? Math.round((1 - sumOff/hits)*100) + '%' : '—') + '</b><small title="Quanto mais perto do centro da esfera, maior">Centralização</small></div>';
+    cells =
+      '<div><b>' + hits + '</b><small>' + (mode.bots ? 'Abates' : 'Acertos') + '</small></div>' +
+      '<div><b>' + acc + '</b><small>Precisão</small></div>' +
+      '<div><b>' + fmt(R.rate, 2) + '/s</b><small>Velocidade</small></div>' +
+      '<div><b>' + avg + '</b><small>Tempo por alvo</small></div>' + last +
+      '<div><b>' + (mode.life ? misses + ' + ' + escaped : misses) + '</b><small>' + (mode.orb && mode.orb.life ? 'Erros + fugas' : 'Erros') + '</small></div>';
+  }
+
+  let trend = '';
+  if(past.length){
+    const mean = past.reduce((a,b) => a+b, 0) / past.length;
+    const diff = R.score - mean;
+    const sign = diff > 0.5 ? '+' : '';
+    trend = '<div class="trend">' + sparkline(getHist(mode).slice(-20).map(e => e.s)) +
+      '<p>Média das últimas ' + past.length + ': ' + fmtInt(mean) +
+      ' · <span class="' + (diff > 0.5 ? 'up' : '') + '">' + sign + fmtInt(diff) + '</span></p></div>';
+  }
+
+  showOverlay(
+    '<p class="ov-kicker">Treino concluído</p><h2>' + mode.name + '</h2>' +
+    '<div class="scorebox"><span class="rk big r-' + R.rank + '">' + R.rank + '</span>' +
+      '<div class="pts"><b>' + fmtInt(R.score) + '</b><small>de 100.000 pontos</small></div></div>' +
+    (record ? '<p class="record">Novo recorde pessoal!</p>' : '') +
+    '<p class="rkpos" id="rkPos">Enviando ao ranking…</p>' +
+    '<div class="results">' + cells + '</div>' + trend +
+    '<div class="ov-actions"><button class="btn primary" data-act="start" type="button">Treinar de novo</button>' +
+    '<button class="btn" data-act="setup" type="button">Ajustar sensibilidade</button></div>' +
+    '<p class="keys"><kbd>Espaço</kbd> ou <kbd>R</kbd> para treinar de novo</p>'
+  );
+
+  const m = mode;
+  submitScore(m, R.score).then(info => {
+    renderModes();
+    return loadBoard(m).then(() => {
+      const el = document.getElementById('rkPos');
+      if(!el || mode !== m) return;
+      const pos = board.rows.findIndex(r => r.k === nameKey(playerName));
+      const where = pos >= 0 ? 'Você está em <b>#' + (pos+1) + '</b> de ' + board.rows.length + ' no ranking' : '';
+      if(!R.score) el.textContent = 'Sem pontos neste treino.';
+      else if(info.improved) el.innerHTML = where || 'Pontuação salva.';
+      else el.innerHTML = (where ? where + ' · ' : '') + 'Seu recorde (' + fmtInt(myBest(m.id)) + ') continua. O ranking só muda se você superar.';
+    });
+  });
+}
+
+/* ---------- Ranking ---------- */
+const board = { rows:[], online:false, failed:false, loading:false, modeId:'' };
+const rowsOf = data => Object.keys(data || {}).map(k => {
+  const v = data[k] || {};
+  return { k, n:String(v.n || k).slice(0,16), s:Number(v.s)||0, t:Number(v.t)||0 };
+}).filter(r => r.s > 0).sort((a,b) => b.s - a.s || a.t - b.t);
+
+async function loadBoard(m){
+  board.modeId = m.id; board.loading = true; board.failed = false;
+  renderBoard();
+  let rows, online = false, failed = false;
+  if(RANKING_URL && !m.link){
+    try{
+      const res = await fetch(RANKING_URL.replace(/\/$/, '') + '/ranking/' + encodeURIComponent(m.id) + '.json', { cache:'no-store' });
+      if(!res.ok) throw new Error('http');
+      rows = rowsOf(await res.json()); online = true;
+    }catch(e){ failed = true; }
+  }
+  if(!rows) rows = rowsOf(readLocal(m.id));
+  if(board.modeId !== m.id) return;       // o usuário trocou de treino enquanto carregava
+  board.rows = rows; board.online = online; board.failed = failed; board.loading = false;
+  renderBoard();
+}
+
+async function submitScore(m, score){
+  const key = nameKey(playerName);
+  if(!key || score <= 0) return { improved:false };
+  const entry = { n:playerName, s:score, r:rankOf(score), t:Date.now() };
+  let improved = false;
+  const loc = readLocal(m.id);
+  if(!loc[key] || score > Number(loc[key].s)){ loc[key] = entry; writeLocal(m.id, loc); improved = true; }
+  if(RANKING_URL){
+    try{
+      const url = RANKING_URL.replace(/\/$/, '') + '/ranking/' + encodeURIComponent(m.id) + '/' + encodeURIComponent(key) + '.json';
+      const cur = await (await fetch(url, { cache:'no-store' })).json();
+      if(!cur || score > Number(cur.s || 0)){
+        const res = await fetch(url, { method:'PUT', body:JSON.stringify(entry) });
+        if(res.ok) improved = true;
+      }
+    }catch(e){}
+  }
+  return { improved };
+}
+
+function renderBoard(){
+  const m = MODES.find(x => x.id === board.modeId) || mode;
+  $('#bTitle').textContent = m.name;
+  const body = $('#bBody'), note = $('#bNote');
+  if(m.link){
+    body.innerHTML = '<p class="bempty">O 1 v 1 não tem ranking de pontos: vence quem fizer 10 primeiro.</p>';
+    note.textContent = '';
+    return;
+  }
+  if(board.loading && !board.rows.length){ body.innerHTML = '<p class="bempty">Carregando…</p>'; return; }
+  const me = nameKey(playerName);
+  const rows = board.rows;
+  if(!rows.length){
+    body.innerHTML = '<p class="bempty">Ninguém pontuou aqui ainda. Seja o primeiro!</p>';
+  }else{
+    const li = (r, i) => '<li' + (r.k === me ? ' class="me"' : '') + '><span class="pos">' + (i+1) + '</span>' +
+      '<span class="nm">' + esc(r.n) + '</span><span class="sc">' + fmtInt(r.s) + '</span>' +
+      '<span class="rk r-' + rankOf(r.s) + '">' + rankOf(r.s) + '</span></li>';
+    const TOP = 20;
+    let html = rows.slice(0, TOP).map(li).join('');
+    const mine = rows.findIndex(r => r.k === me);
+    if(mine >= TOP) html += '<li class="gap">⋮</li>' + li(rows[mine], mine);
+    body.innerHTML = '<ol class="rows">' + html + '</ol>';
+  }
+  note.textContent = RANKING_URL
+    ? (board.failed ? 'Sem conexão com o ranking online. Mostrando só os resultados deste navegador.' : 'Ranking online · só sobe quem superar a própria pontuação.')
+    : 'Ranking só neste navegador. Para ranking com todo mundo, veja o README (Firebase).';
+}
+
+$('#bScale').innerHTML = RANKS.map(r => '<span><i class="rk r-' + r[0] + '">' + r[0] + '</i>' + (r[1] ? '≥' + (r[1]/1000) + 'k' : '&lt;15k') + '</span>').join('');
+$('#bRefresh').addEventListener('click', () => loadBoard(mode));
+
+/* ---------- Overlay ---------- */
+function focusStart(){
+  const b = overlay.querySelector('[data-act="start"], a.btn.primary');
+  if(b) b.focus({ preventScroll:true });
+}
+function showOverlay(html){ overlay.innerHTML = html; overlay.hidden = false; }
+function hideOverlay(){ overlay.hidden = true; overlay.innerHTML = ''; }
+const hudTimeEl = document.querySelector('.hud-time'), hudStatsEl = document.querySelector('.hud-stats');
+function showIdle(){
+  /* no 1 v 1 não há cronômetro nem acertos aqui: o placar fica na página do duelo */
+  hudTimeEl.style.visibility = hudStatsEl.style.visibility = mode.link ? 'hidden' : '';
+  if(mode.link){
+    showOverlay(
+      '<p class="ov-kicker">Duelo</p><h2>' + mode.name + '</h2>' +
+      '<p class="ov-desc">' + mode.desc + '</p>' +
+      '<p class="ov-meta">Tiro no peito tira 1 vida · na cabeça tira 3 · WASD anda · R recarrega</p>' +
+      '<div class="ov-actions"><a class="btn primary" href="' + mode.link + '" style="padding:12px 28px;font-size:16px;text-decoration:none">Jogar 1 v 1</a></div>' +
+      '<p class="ov-note">Abre o arquivo 1v1.html, que precisa estar na mesma pasta deste. Sua sensibilidade vai junto.</p>'
+    );
+    return;
+  }
+  showOverlay(
+    '<p class="ov-kicker">Treino</p><h2>' + mode.name + '</h2>' +
+    '<p class="ov-desc">' + mode.desc + '</p>' +
+    '<p class="ov-meta">Duração ' + fmtTime(cfg.dur*1000) + ' · pontuação de 0 a 100.000 · Espaço inicia · Esc pausa</p>' +
+    '<button class="btn primary" data-act="start" type="button" style="padding:12px 28px;font-size:16px">Iniciar treino</button>' +
+    '<p class="ov-note">O mouse fica preso na arena durante o treino. Se o navegador não permitir, vale a sensibilidade do sistema.</p>'
+  );
+}
+overlay.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if(!b) return;
+  const a = b.dataset.act;
+  if(a === 'start') startRun();
+  else if(a === 'resume') resumeRun();
+  else if(a === 'quit') quitRun();
+  else if(a === 'setup') openSetup();
+});
+
+/* ---------- Entrada do mouse ---------- */
+/* Graus por unidade de movimento, a mesma conta do jogo. */
+const degPerCount = () => cfg.sens * YAW[cfg.game] * cfg.fine * (cfg.dprFix ? (window.devicePixelRatio || 1) : 1);
+document.addEventListener('mousemove', e => {
+  if(!locked || mode.link) return;
+  const k = degPerCount();
+  w3Look(e.movementX*k, e.movementY*k);
+});
+let touchLast = null;
+cv.addEventListener('pointermove', e => {
+  if(locked || mode.link) return;
+  /* Sem o mouse preso (ex.: dentro de uma pré-visualização), a câmera continua girando com o movimento
+     do mouse; no toque, arrastar o dedo gira a câmera. A mira fica sempre no centro. */
+  if(phase !== 'running' && phase !== 'count') return;
+  if(e.pointerType === 'touch'){
+    if(touchLast){ w3Look((e.clientX - touchLast.x)*.22, (e.clientY - touchLast.y)*.22); }
+    touchLast = { x:e.clientX, y:e.clientY };
+  }else{
+    const k = degPerCount();
+    w3Look((e.movementX || 0)*k, (e.movementY || 0)*k);
+  }
+});
+cv.addEventListener('pointerdown', e => {
+  if(e.button !== 0) return;
+  held = true;
+  if(e.pointerType === 'touch') touchLast = { x:e.clientX, y:e.clientY };
+  shoot();
+});
+document.addEventListener('pointerup', e => { if(e.button === 0) held = false; });
+document.addEventListener('pointercancel', () => { held = false; });
+document.addEventListener('pointerlockchange', () => {
+  locked = document.pointerLockElement === cv;
+  cv.classList.toggle('hide-cursor', (phase==='running' || phase==='count') && !locked);
+  if(!locked && (phase === 'running' || phase === 'count')) pauseRun();
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !locked){ pauseRun(); return; }
+  if(!setupEl.hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = (e.target && e.target.tagName) || '';
+  if(/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(tag) && e.key !== 'r' && e.key !== 'R') return;
+  if(e.key === ' ' || e.key === 'Enter'){
+    if(phase === 'idle' || phase === 'done'){ e.preventDefault(); startRun(); }
+    else if(phase === 'paused'){ e.preventDefault(); resumeRun(); }
+  }else if(e.key === 'r' || e.key === 'R'){
+    if(phase !== 'idle'){ e.preventDefault(); startRun(); }
+  }
+});
+document.addEventListener('visibilitychange', () => { if(document.hidden) pauseRun(); });
+
+function shoot(){
+  if(phase !== 'running' || mode.track || mode.link) return;
+  const r = w3Shoot();
+  shotSound();
+  if(r){
+    hits++; streak++; bestStreak = Math.max(bestStreak, streak); sumRt += r.rt; sumOff += r.off;
+    if(r.head) heads++;
+    hitMark.life = 1; hitMark.head = r.head;
+    tone(r.head ? 1250 : 900, .08, 'sine', .08);
+  }else{
+    misses++; streak = 0;
+  }
 }
 
 /* ---------- Atualização e desenho ---------- */
@@ -1203,57 +1385,17 @@ function update(dt){
     if(cdLeft <= 0) beginPlay();
   }else if(phase === 'running'){
     remaining -= dt;
-    for(const b of balls){ b.age += dt; if(mode.speed) moveBall(b, dt); }
-    if(mode.three) w3Update(dt);
-    if(mode.track){
-      trackT += dt;
-      const b = balls[0];
-      onTarget = !!b && held && Math.hypot(b.x-pos.x, b.y-pos.y) <= b.r;
-      if(onTarget){ onT += dt; onRun += dt; bestOnRun = Math.max(bestOnRun, onRun); }
-      else onRun = 0;
-    }
-    if(mode.life){
-      for(let i = balls.length-1; i >= 0; i--){
-        if(balls[i].age > balls[i].life){ removeBall(i); escaped++; streak = 0; }
-      }
-      fillBalls();
-    }
+    w3Update(dt);
     if(remaining <= 0){ remaining = 0; finishRun(); }
   }
   if(hitMark.life > 0) hitMark.life -= dt/240;
-  for(let i = pCount-1; i >= 0; i--){
-    const p = particles[i];
-    p.x += p.vx*dt/1000; p.y += p.vy*dt/1000; p.life -= dt/380;
-    if(p.life <= 0){ particles[i] = particles[pCount-1]; particles[pCount-1] = p; pCount--; }
-  }
-  for(let i = rCount-1; i >= 0; i--){
-    const r = ripples[i];
-    r.life -= dt/320;
-    if(r.life <= 0){ ripples[i] = ripples[rCount-1]; ripples[rCount-1] = r; rCount--; }
-  }
-}
-
-function drawBall(b){
-  const ps = popScale(b), r = b.r * ps;
-  if(r <= 0.5) return;
-  if(ps < 1) paintBall(ctx, b.x, b.y, r);
-  else{ const sp = ballSprite(r); ctx.drawImage(sp.c, b.x - sp.half, b.y - sp.half, sp.half*2, sp.half*2); }
-  if(mode.track){
-    ctx.strokeStyle = onTarget ? COL.good : COL.line; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(b.x, b.y, r + 7, 0, Math.PI*2); ctx.stroke();
-  }
-  if(b.life){
-    const frac = clamp(1 - b.age/b.life, 0, 1);
-    ctx.strokeStyle = COL.accent; ctx.lineWidth = 3; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.arc(b.x, b.y, r + 8, -Math.PI/2, -Math.PI/2 + Math.PI*2*frac); ctx.stroke();
-  }
 }
 
 function drawCrosshair(){
   const k = cfg.chSize, col = CH_COLORS[cfg.chColor];
-  const x = pos.x, y = pos.y, gap = 4*k, len = 9*k;
+  const x = W/2, y = H/2, gap = 4*k, len = 9*k;
   ctx.lineCap = 'butt';
-  for(let pass = 0; pass < 2; pass++){       // contorno escuro e depois a cor (sem arrays por quadro)
+  for(let pass = 0; pass < 2; pass++){       // contorno escuro e depois a cor
     ctx.strokeStyle = pass ? col : '#04090b'; ctx.lineWidth = pass ? 2 : 4;
     ctx.beginPath();
     ctx.moveTo(x-gap-len, y); ctx.lineTo(x-gap, y);
@@ -1263,14 +1405,14 @@ function drawCrosshair(){
     ctx.stroke();
   }
   ctx.fillStyle = col;
-  ctx.beginPath(); ctx.arc(x, y, 1.6*Math.max(1,k), 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, 1.6*Math.max(1,k), 0, TAU); ctx.fill();
 }
 
 function drawHitMark(){
   if(hitMark.life <= 0) return;
-  const x = pos.x, y = pos.y, a = 7, b = 14;
+  const x = W/2, y = H/2, a = 7, b = 14;
   ctx.globalAlpha = clamp(hitMark.life, 0, 1);
-  ctx.strokeStyle = hitMark.head ? '#ff4d5e' : '#ffffff'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  ctx.strokeStyle = hitMark.head ? '#ff4655' : '#ffffff'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(x-a, y-a); ctx.lineTo(x-b, y-b);
   ctx.moveTo(x+a, y-a); ctx.lineTo(x+b, y-b);
@@ -1280,36 +1422,28 @@ function drawHitMark(){
   ctx.globalAlpha = 1;
 }
 
-function draw(){
-  if(mode.three){
-    pos.x = W/2; pos.y = H/2;
-    ctx.clearRect(0,0,W,H);
-    if(phase === 'running') drawHitMark();
-    drawCountAndCrosshair();
-    return;
+/* Anel de tempo em volta das esferas do Reflexo, projetado do 3D para a tela. */
+function drawRings(){
+  if(!w3.ready || !mode.orb || !mode.orb.life) return;
+  const half = Math.tan(w3.camera.fov*RAD/2);
+  ctx.strokeStyle = COL.good; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for(let i=0;i<w3.orbs.length;i++){
+    const o = w3.orbs[i], u = o.userData;
+    w3.pv.copy(o.position).project(w3.camera);
+    if(w3.pv.z > 1) continue;
+    const x = (w3.pv.x*.5 + .5)*W, y = (-w3.pv.y*.5 + .5)*H;
+    const dist = o.position.distanceTo(w3.camera.position);
+    const pr = o.scale.x / (dist*half) * (H/2);
+    const frac = clamp(1 - u.age/u.life, 0, 1);
+    ctx.beginPath(); ctx.arc(x, y, pr + 9, -Math.PI/2, -Math.PI/2 + TAU*frac); ctx.stroke();
   }
-  ctx.setTransform(1,0,0,1,0,0);            // cópia 1:1 do fundo pronto
-  ctx.drawImage(bgCv, 0, 0);
-  ctx.setTransform(DPR,0,0,DPR,0,0);
-
-  for(let i=0;i<balls.length;i++) drawBall(balls[i]);
-  ctx.fillStyle = COL.target;               // estilo definido uma vez para todas as partículas
-  for(let i=0;i<pCount;i++){
-    const p = particles[i];
-    ctx.globalAlpha = Math.max(0, p.life);
-    ctx.beginPath(); ctx.arc(p.x, p.y, 2 + 2*p.life, 0, TAU); ctx.fill();
-  }
-  ctx.strokeStyle = COL.muted; ctx.lineWidth = 2;
-  for(let i=0;i<rCount;i++){
-    const r = ripples[i];
-    ctx.globalAlpha = Math.max(0, r.life) * 0.7;
-    ctx.beginPath(); ctx.arc(r.x, r.y, 6 + 16*(1-r.life), 0, TAU); ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  drawCountAndCrosshair();
 }
 
-function drawCountAndCrosshair(){
+function draw(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+  if(mode.link) return;
+  if(phase === 'running'){ drawRings(); drawHitMark(); }
   if(phase === 'count'){
     const n = Math.max(1, Math.ceil(cdLeft/1000));
     ctx.fillStyle = COL.fg; ctx.font = COUNT_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1318,25 +1452,25 @@ function drawCountAndCrosshair(){
   if(phase === 'running' || phase === 'count') drawCrosshair();
 }
 
-/* HUD: compara números e só monta texto / escreve no DOM quando o valor muda. */
+/* HUD: compara números e só escreve no DOM quando o valor muda. */
 let hudSec = -1, hudVal = -1, hudAccV = -2, hudLbl = '';
 function updateHud(){
   const sec = Math.max(0, Math.ceil(remaining/1000));
   if(sec !== hudSec){ hudSec = sec; hudTime.textContent = Math.floor(sec/60) + ':' + String(sec%60).padStart(2,'0'); }
-  const lbl = mode.track ? 'Pontos' : mode.three ? 'Abates' : 'Acertos';
-  if(lbl !== hudLbl){ hudLbl = lbl; hudHitsLbl.textContent = lbl; }
-  const v = mode.track ? runScore() : hits;
-  if(v !== hudVal){ hudVal = v; hudHits.textContent = v; }
+  const lbl = mode.track ? 'Na mira' : mode.bots ? 'Abates' : 'Acertos';
+  if(lbl !== hudLbl){ hudLbl = lbl; hudHitsLbl.textContent = lbl; hudVal = -1; }
+  const v = mode.track ? Math.floor(onT/100) : hits;
+  if(v !== hudVal){ hudVal = v; hudHits.textContent = mode.track ? fmt(v/10, 1) + ' s' : v; }
   const shots = hits + misses;
   const a = mode.track ? (trackT ? Math.round(onT/trackT*100) : -1) : (shots ? Math.round(hits/shots*100) : -1);
   if(a !== hudAccV){ hudAccV = a; hudAcc.textContent = a < 0 ? '—' : a + '%'; }
 }
 
 /* deltaTime vem do relógio do requestAnimationFrame, limitado a 100 ms, e volta a 16 ms quando a aba
-   reaparece (o tempo escondido não é aplicado de uma vez). Só redesenha quando algo pode ter mudado. */
+   reaparece. Só redesenha quando algo pode ter mudado. */
 let dtReset = false;
 document.addEventListener('visibilitychange', () => { dtReset = true; });
-const busy2d = () => phase === 'running' || phase === 'count' || pCount > 0 || rCount > 0 || hitMark.life > 0;
+const busy2d = () => phase === 'running' || phase === 'count' || hitMark.life > 0;
 const busy3d = () => phase === 'running' || phase === 'count' || w3.dying.length > 0 || w3.kick > 0 || w3.flashT > 0;
 function frame(t){
   requestAnimationFrame(frame);
@@ -1344,7 +1478,7 @@ function frame(t){
   dtReset = false;
   lastFrame = t;
   update(dt);
-  if(mode.three && w3.ready && (w3.dirty || busy3d())){ w3Render(dt); w3.dirty = false; }
+  if(!mode.link && w3.ready && (w3.dirty || busy3d())){ w3Render(dt); w3.dirty = false; }
   if(needDraw || busy2d()){ draw(); needDraw = false; }
   updateHud();
 }
@@ -1356,9 +1490,9 @@ function renderModes(){
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'mode';
     b.setAttribute('aria-pressed', String(m === mode));
-    const best = getBest(m, cfg.dur);
-    b.innerHTML = '<span class="mode-top"><span class="mode-name">' + m.name + (m.three ? '<span class="mode-tag">3D</span>' : m.link ? '<span class="mode-tag">Duelo</span>' : '') + '</span>' +
-      '<span class="mode-best" title="Melhor pontuação com esta duração">' + (best ? 'Recorde ' + best + (m.track ? ' pts' : '') : '—') + '</span></span>' +
+    const best = m.link ? 0 : myBest(m.id);
+    b.innerHTML = '<span class="mode-top"><span class="mode-name">' + m.name + (m.link ? '<span class="mode-tag">Duelo</span>' : '') + '</span>' +
+      '<span class="mode-best" title="Seu melhor resultado">' + (best ? fmtInt(best) + ' <i class="rk r-' + rankOf(best) + '">' + rankOf(best) + '</i>' : '—') + '</span></span>' +
       '<span class="mode-desc">' + m.desc + '</span>';
     b.addEventListener('click', () => {
       if(m !== mode || phase !== 'idle'){
@@ -1366,7 +1500,9 @@ function renderModes(){
         hudMode.textContent = m.name;
         quitRun();
         renderModes();
-        show3d(!!m.three);
+        show3d(!m.link);
+        w3SetMode();
+        loadBoard(m);
       }
       focusStart();
     });
@@ -1375,6 +1511,7 @@ function renderModes(){
 }
 
 function renderChip(){
+  $('#chipName').textContent = playerName || '—';
   $('#chipMain').textContent = fmt(cfg.sens, GAMES[cfg.game].dec) + ' · ' + cfg.dpi + ' DPI';
   $('#chipSub').textContent = GAMES[cfg.game].short + ' · ' + fmt(cm360(), 1) + ' cm/360°';
 }
@@ -1382,19 +1519,17 @@ function renderChip(){
 $('#durSel').value = String(cfg.dur);
 $('#durSel').addEventListener('change', e => {
   cfg.dur = Number(e.target.value); saveCfg();
-  renderModes();
   if(phase === 'idle' || phase === 'done'){ quitRun(); }
 });
 $('#sizeSel').value = String(cfg.size);
 $('#sizeSel').addEventListener('change', e => {
   cfg.size = Number(e.target.value); saveCfg();
-  renderModes();
   if(phase === 'idle' || phase === 'done'){ quitRun(); }
 });
 $('#chColorSel').value = cfg.chColor;
-$('#chColorSel').addEventListener('change', e => { cfg.chColor = e.target.value; saveCfg(); });
+$('#chColorSel').addEventListener('change', e => { cfg.chColor = e.target.value; saveCfg(); needDraw = true; });
 $('#chSizeSel').value = String(cfg.chSize);
-$('#chSizeSel').addEventListener('change', e => { cfg.chSize = Number(e.target.value); saveCfg(); });
+$('#chSizeSel').addEventListener('change', e => { cfg.chSize = Number(e.target.value); saveCfg(); needDraw = true; });
 $('#soundChk').checked = !!cfg.sound;
 $('#soundChk').addEventListener('change', e => { cfg.sound = e.target.checked; saveCfg(); });
 $('#fullChk').checked = !!cfg.full;
@@ -1402,8 +1537,8 @@ $('#fullChk').addEventListener('change', e => { cfg.full = e.target.checked; sav
 $('#dprChk').checked = !!cfg.dprFix;
 $('#dprChk').addEventListener('change', e => { cfg.dprFix = e.target.checked; saveCfg(); });
 
-/* ---------- Modal de sensibilidade ---------- */
-const setupEl = $('#setup'), sensRange = $('#sensRange'), sensNum = $('#sensNum'), dpiNum = $('#dpiNum');
+/* ---------- Janela de nome e sensibilidade ---------- */
+const setupEl = $('#setup'), sensRange = $('#sensRange'), sensNum = $('#sensNum'), dpiNum = $('#dpiNum'), nameIn = $('#nameIn');
 let firstEntry = true;
 const DPIS = [400, 800, 1200, 1600, 3200];
 
@@ -1468,18 +1603,27 @@ $('#fineRange').addEventListener('input', e => {
   cfg.fine = clamp(parseFloat(e.target.value) || 1, 0.5, 1.5);
   $('#fineVal').textContent = fmt(cfg.fine, 2) + '×';
 });
+nameIn.addEventListener('input', () => { $('#nameErr').hidden = true; });
 
 function openSetup(){
   pauseRun();
   syncSetup();
+  nameIn.value = playerName;
+  $('#nameErr').hidden = true;
   setupEl.hidden = false;
-  sensNum.focus({preventScroll:true});
+  (playerName ? sensNum : nameIn).focus({preventScroll:true});
 }
 function closeSetup(){
+  const n = cleanName(nameIn.value);
+  if(!n){ $('#nameErr').hidden = false; nameIn.focus(); return; }
+  const changed = n !== playerName;
+  playerName = n;
+  try{ localStorage.setItem(NAME_KEY, playerName); }catch(e){}
   w3.dirty = true;   // o jogo (e o campo de visão) pode ter mudado
   saveCfg();
   setupEl.hidden = true;
-  renderChip();
+  renderChip(); renderModes();
+  if(changed || firstEntry) loadBoard(mode);
   if(firstEntry){ firstEntry = false; $('#setupGo').textContent = 'Salvar e voltar'; }
   if(phase === 'idle' || phase === 'done'){ quitRun(); }
   focusStart();
@@ -1497,6 +1641,11 @@ hudMode.textContent = mode.name;
 renderModes();
 syncSetup();
 showIdle();
+loadBoard(mode);
+ensureThree().then(() => { w3Init(); }).catch(() => {});
+nameIn.value = playerName;
+setupEl.hidden = false;
+(playerName ? sensNum : nameIn).focus({preventScroll:true});
 requestAnimationFrame(frame);
 })();
 </script>
