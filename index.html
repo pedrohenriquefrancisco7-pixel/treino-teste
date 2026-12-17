@@ -1073,8 +1073,10 @@ function startRun(){
   hideOverlay();
   setPhase('count');
   let fp = null;
-  if(cfg.full && !document.fullscreenElement){
-    try{ fp = document.querySelector('.stage').requestFullscreen(); }catch(e){}
+  /* A tela cheia é só da arena (.stage). Se a página inteira já estiver em tela cheia (aviso de entrada), troca para a arena. */
+  const stageEl = document.querySelector('.stage');
+  if(cfg.full && document.fullscreenElement !== stageEl){
+    try{ fp = stageEl.requestFullscreen(); }catch(e){}
   }
   /* Primeiro a tela cheia, depois o travamento do mouse: pedir os dois juntos faz o navegador soltar o mouse. */
   if(fp && fp.then) fp.then(() => setTimeout(lockPointer, 120), () => lockPointer());
